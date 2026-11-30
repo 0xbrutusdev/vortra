@@ -1,7 +1,6 @@
 import { BrandWordmark } from '@/components/brand-wordmark';
 import { ContractAddress } from './contract-address';
 import { CoreExperience } from './core-experience';
-import { LandingMetrics } from './metrics';
 import { LandingNavigation } from './navigation';
 import { MarketTerminal } from './markets/market-terminal';
 import { LandingRoadmap } from './roadmap';
@@ -22,7 +21,7 @@ export default function Landing() {
       <div className="v-story" id="v-story">
         <CoreExperience />
         <section className="v-stage v-hero" id="top" data-core-stage="0">
-          <div className="v-story-copy"><p className="v-eyebrow v-hero-eyebrow"><span>Equity derivatives</span><span className="v-chain-label">Elysium Chain</span></p><h1><span>Every stock token</span>{' '}<em>needs a perp.</em></h1><p className="v-intro">Hedge stock exposure. Trade both directions. Put funding to work. VORTRA connects stock tokens to perpetual markets on <strong className="v-chain-name">Elysium Chain.</strong></p><div className="v-actions"><a className="v-button" href="/hooks">Launch App</a><a className="v-text-link" href="#markets">Explore markets</a></div><ContractAddress address={address} /><LandingMetrics /></div>
+          <div className="v-story-copy"><h1><span>Every stock token</span>{' '}<em>needs a perp.</em></h1><p className="v-intro">Perpetuals for stock tokens on <strong className="v-chain-name">Elysium Chain.</strong></p><div className="v-actions"><a className="v-button" href="/hooks">Launch App <span aria-hidden="true">&#8599;</span></a></div><ContractAddress address={address} /></div>
         </section>
       </div>
       <MarketTerminal />

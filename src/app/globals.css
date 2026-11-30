@@ -1,9 +1,8 @@
 /* VORTRA: polished silver on black. Wide Archivo headlines, Geist Mono labels on hairlines,
    wireframe panels with corner ticks, a floating pill nav. Shared by every page. */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist+Mono:wght@400;500&display=swap');
 :root{--void:#0b0b0b;--carbon:#111111;--graphite:#181818;--iron:#34363a;--steel:#5b5d62;--fog:#8e9096;--ice:#ededed;--head:#e4e5e8;--silver:#c8ccd2;--chrome:#f1f2f4;--gun:#8b9099;
   --line:rgba(237,237,237,.13);--line2:rgba(237,237,237,.34);--ok:#a9e6c0;--bad:#ff5a4d;
-  --display:"Archivo",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+  --display:var(--font-archivo),ui-sans-serif,system-ui,sans-serif;--mono:var(--font-geist-mono),ui-monospace,Menlo,Consolas,monospace;
   /* names the app pages use */--bg:var(--void);--bg2:var(--carbon);--card:var(--carbon);--or:var(--silver);--or2:var(--chrome);--hot:var(--gun);--tx:var(--ice);--mu:var(--fog);--dim:var(--steel);color-scheme:dark}
 *,*:before,*:after{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--void);scroll-behavior:smooth;scrollbar-color:var(--iron) var(--void)}
