@@ -19,7 +19,7 @@ function chart(history) {
   const h = (Array.isArray(history) ? history : []).filter(p => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1])).slice().sort((a,b) => a[0]-b[0]);
   if (!h.length) return;
   const mono = typeof getComputedStyle === 'function' ? getComputedStyle(cv).getPropertyValue('--mono').trim() : 'monospace';
-  c.font = `${10.5 * d}px ${mono || 'monospace'}`; c.fillStyle = '#687b75';
+  c.font = `${10.5 * d}px ${mono || 'monospace'}`; c.fillStyle = '#8e9096';
   const ys = h.map(p => p[1]);
   let lo = Math.min(...ys), hi = Math.max(...ys);
   if (hi - lo < 1e-7) { lo -= 1e-6; hi += 1e-6; }
@@ -28,21 +28,21 @@ function chart(history) {
   const first = h[0][0], last = h[h.length-1][0];
   const X = t => last === first ? L+(w-L-R)/2 : L+(w-L-R)*(t-first)/(last-first);
   const Y = v => T+(hh-T-B)*(1-(v-lo)/(hi-lo));
-  c.strokeStyle = '#e4ece7'; c.lineWidth = d;
+  c.strokeStyle = 'rgba(237,237,237,.13)'; c.lineWidth = d;
   for(let i=0;i<=3;i++) {
     const v=lo+(hi-lo)*i/3, y=Y(v);
     c.beginPath(); c.moveTo(L,y); c.lineTo(w-R,y); c.stroke(); c.fillText(v.toFixed(6),0,y+4*d);
   }
   if(h.length>1) {
-    const g=c.createLinearGradient(0,T,0,hh-B); g.addColorStop(0,'rgba(36,107,89,.16)'); g.addColorStop(1,'rgba(36,107,89,0)');
+    const g=c.createLinearGradient(0,T,0,hh-B); g.addColorStop(0,'rgba(200,204,210,.16)'); g.addColorStop(1,'rgba(200,204,210,0)');
     c.beginPath(); h.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));
     c.lineTo(X(last),hh-B); c.lineTo(X(first),hh-B); c.closePath(); c.fillStyle=g; c.fill();
     c.beginPath(); h.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));
-    c.strokeStyle='#246b59'; c.lineWidth=2*d; c.stroke();
+    c.strokeStyle='#e3e5e9'; c.lineWidth=2*d; c.stroke();
   }
-  const point=h[h.length-1]; c.beginPath(); c.arc(X(point[0]),Y(point[1]),4*d,0,Math.PI*2); c.fillStyle='#246b59'; c.fill();
+  const point=h[h.length-1]; c.beginPath(); c.arc(X(point[0]),Y(point[1]),4*d,0,Math.PI*2); c.fillStyle='#e3e5e9'; c.fill();
   if(h.length===1){const label='$'+point[1].toFixed(6);c.fillText(label,Math.max(L,Math.min(w-R-c.measureText(label).width,X(point[0])-c.measureText(label).width/2)),Y(point[1])-12*d);}
-  c.fillStyle='#687b75';
+  c.fillStyle='#8e9096';
   const time=t=>new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   c.fillText(time(first),L,hh-5*d);
   if(h.length>1){const label=time(last);if(w-L-R>c.measureText(label).width*2+20*d)c.fillText(label,w-R-c.measureText(label).width,hh-5*d);}

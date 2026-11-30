@@ -26,10 +26,11 @@ test('Next pages, independent ledger, all product flows and API validation', asy
       assert.ok(html.includes(text), path); assert.ok(html.includes('/_next/'), 'Next assets');
       assert.ok(!html.includes('DELTA'), 'Obsolete branding on ' + path);
       if(path==='/'){
-        for(const label of ['Scroll to discover','Move to explore','VORTRA Core'])assert.ok(!html.includes(label),'Removed hero label: '+label);
-        assert.ok(html.includes('Search equity markets'));
-        assert.ok(html.includes('Protocol activity'));
-        assert.ok(!html.includes('/brand/core-poster.svg'), 'Do not display the faceted loading poster');
+        for(const section of ['top','thesis','live','products','roadmap','faq'])assert.ok(html.includes(`id="${section}"`),'Original fork section: '+section);
+        assert.ok(html.includes('next door.'));
+        assert.ok(html.includes('$VTR'));
+        const script=await fetch(base+'/scripts/landing.js');assert.equal(script.status,200);assert.ok((await script.text()).includes('/brand/vortra.png'));
+        assert.ok(!html.includes('v-core-host'),'Custom 3D redesign is not part of the original fork baseline');
       }
     }
   });
