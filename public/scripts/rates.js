@@ -1,0 +1,39 @@
+
+chrome('/rates');
+const pageLoader = createPageLoader(renderData, 'funding markets');
+function load() { return pageLoader.run(); }
+let MK = [], mode = 'buy', picked = new URLSearchParams(location.search).get('market') || localStorage.getItem('delta_sym') || 'TSLA';
+const mk = () => MK.find((m) => m.sym === picked) || MK[0];
+const isOpt = () => mode === 'cap' || mode === 'floor';
+// premium: normal (Bachelier) model on the 7-day average rate, same formula as the server
+const N01 = (x) => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI), CDF = (x) => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), p = 1 - N01(x) * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429)))); return x >= 0 ? p : 1 - p; };
+const prem = (m, kind, K, N) => { const F = m.twapApr, sd = m.optVol, d = (F - K) / sd, call = (F - K) * CDF(d) + sd * N01(d); return Math.max(0, kind === 'floor' ? call - (F - K) : call) * N * 7 / 365 * 1.1; };
+function setMode(m) { const was = isOpt(); mode = m; document.querySelectorAll('#mode button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); $('alab').textContent = m === 'buy' ? 'Amount · USDC' : 'Notional · USDC'; $('kf').hidden = !isOpt(); if (isOpt() && (!was || !$('k').value) && mk()) $('k').value = Math.round(mk().twapApr * 100);
+  $('go').textContent = m === 'buy' ? 'Mint f' + picked : m === 'pay' ? 'Pay fixed' : m === 'receive' ? 'Receive fixed' : m === 'cap' ? 'Buy cap' : 'Buy floor'; quote(); }
+document.querySelectorAll('#mode button').forEach((b) => (b.onclick = () => setMode(b.dataset.m)));
+function quote() { const m = mk(); if (!m) return; const a = +$('amt').value || 0; let rows;
+  if (mode === 'buy') rows = [['f' + m.sym + ' price', usd(m.fIdx, 6)], ['you receive', n(a * 0.9995 / m.fIdx, 4) + ' f' + m.sym], ['yield right now', pct(m.apr, 2) + ' a year'], ['mint fee', '5 bps · ' + usd(a * 0.0005, 2)]];
+  else if (isOpt()) { const K = (+$('k').value || 0) / 100, p = prem(m, mode, K, a), per = a * 0.01 * 7 / 365; rows = [['premium', usd(p, 2) + ' · paid once'], ['strike', pct(K, 1) + ' a year'], ['1-hour average now', pct(m.twapApr, 1) + ' a year'], ['pays, per 1% ' + (mode === 'cap' ? 'above' : 'below'), usd(per, 2)], ['breaks even at', pct(K + (mode === 'cap' ? 1 : -1) * (a ? p / (a * 7 / 365) : 0), 1) + ' average'], ['term', '7 days · loss capped at premium']]; }
+  else { const fx = mode === 'pay' ? m.payFixed : m.receiveFixed, dv = a * 0.01 * 30 / 365; rows = [['fixed rate', pct(fx, 2) + ' a year'], ['floating now', pct(m.apr, 2) + ' a year'], ['margin', usd(a * 0.05, 2) + ' · 5% of notional'], ['each 1% move in the rate', usd(dv, 2) + (mode === 'pay' ? ' gained if up' : ' gained if down')], ['term', '30 days · fee 2 bps']]; }
+  $('quote').innerHTML = rows.map(([k, v]) => `<div class="q"><span>${k}</span><span>${v}</span></div>`).join(''); }
+$('amt').oninput = quote; $('k').oninput = quote; $('sym').onchange = () => pick($('sym').value);
+function pick(s) { picked = s; localStorage.setItem('delta_sym', s); $('sym').value = s; $('k').value = ''; setMode(mode); draw(); }
+$('go').onclick = async () => { const a = +$('amt').value, s = picked;
+  const r = isOpt() ? await act('/api/option/buy', { sym: s, kind: mode, notional: a, strike: +$('k').value }, (r) => `Bought a ${mode} on ${s} funding at ${pct(r.option.strike, 1)} for ${usd(r.option.premium, 2)}.`) : mode === 'buy' ? await act('/api/ftoken/buy', { sym: s, usdc: a }, (r) => `Minted ${n(r.qty, 4)} f${s} at ${usd(r.price, 6)}.`) : await act('/api/rateswap/open', { sym: s, side: mode, notional: a }, (r) => `Swap open. ${mode === 'pay' ? 'Paying' : 'Receiving'} ${pct(r.swap.fixed, 2)} fixed on ${usd(a, 0)} of ${s} funding.`);
+  if (r) { $('amt').value = ''; load(); } };
+window.redeem = async (s) => { const r = await act('/api/ftoken/sell', { sym: s, pct: 100 }, (r) => `Redeemed for ${usd(r.usdc, 2)} USDC.`); if (r) load(); };
+window.exercise = async (id) => { const r = await act('/api/option/close', { id }, (r) => `Exercised for ${usd(r.usdc, 2)} USDC.`); if (r) load(); };
+window.closeSwap = async (id) => { const r = await act('/api/rateswap/close', { id }, (r) => `Swap closed. ${r.pnl >= 0 ? 'Gain' : 'Loss'} ${usd(Math.abs(r.pnl), 2)}.`); if (r) load(); };
+function draw() { $('rows').innerHTML = MK.map((m) => `<tr class="pick ${m.sym === picked ? 'sel' : ''}" onclick="pick('${m.sym}')"><td><span class="sym">${m.sym}</span> <span class="dim">${usd(m.oracle, 2)}</span></td><td class="r">${sgn(m.funding, (x) => (x * 100).toFixed(5) + '%')}</td><td class="r">${sgn(m.apr, (x) => pct(x, 2))}</td><td class="r">${m.apr7 == null ? '<span class="dim">loading</span>' : sgn(m.apr7, (x) => pct(x, 2))}</td><td class="r">${usd(m.fIdx, 6)}</td><td class="r">${pct(m.payFixed, 2)}</td><td class="r">${pct(m.receiveFixed, 2)}</td></tr>`).join(''); }
+function drawMine(a) { $('eq').textContent = 'account equity ' + usd(a.equity, 2);
+  const rows = [...a.ftokens.map((f) => `<tr><td><span class="sym">f${f.sym}</span> <span class="tag">ftoken</span></td><td class="r">${n(f.qty, 4)} at ${usd(f.price, 6)}</td><td class="r">${sgn(f.apr, (x) => pct(x, 2))}</td><td class="r">${usd(f.usd, 2)}</td><td class="r"><button class="btn sm" onclick="redeem('${f.sym}')">redeem</button></td></tr>`),
+    ...a.swaps.map((s) => `<tr><td><span class="sym">${s.sym}</span> <span class="tag">${s.side} fixed</span></td><td class="r">${usd(s.notional, 0)} at ${pct(s.fixed, 2)} · ${Math.max(0, Math.round((s.tenor - s.elapsed) * 365))}d left</td><td class="r">${sgn(s.pnl, (x) => usd(x, 2))}</td><td class="r">${usd(Math.max(0, s.equity), 2)}</td><td class="r"><button class="btn sm" onclick="closeSwap('${s.id}')">close</button></td></tr>`),
+    ...(a.options || []).map((o) => `<tr><td><span class="sym">${o.sym}</span> <span class="tag">${o.kind}</span></td><td class="r">${usd(o.notional, 0)} at ${pct(o.strike, 1)} · ${Math.max(0, Math.ceil((o.tenor - o.elapsed) * 365))}d left</td><td class="r">${sgn(o.value - o.premium, (x) => usd(x, 2))}</td><td class="r">${usd(o.value, 2)}</td><td class="r">${o.value > 0 ? `<button class="btn sm" onclick="exercise('${o.id}')">exercise</button>` : '<span class="dim">running</span>'}</td></tr>`)];
+  $('mine').innerHTML = rows.length ? `<div class="tw"><table><thead><tr><th>Position</th><th class="r">Size</th><th class="r">Yield / PnL</th><th class="r">Value</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : `<div class="empty">USDC balance ${usd(a.usdc, 2)}. Mint an fToken, open a swap or buy an option.</div>`; }
+onAccount(drawMine);
+async function renderData() { const [m, s] = await Promise.all([api('/api/markets'), api('/api/stats')]); if (!Array.isArray(m) || !m.length || s.error || !Number.isFinite(s.fTvl)) return false;
+  const first = !MK.length; MK = m; if (first) { $('sym').innerHTML = MK.map((x) => `<option value="${x.sym}">${x.sym}</option>`).join(''); if (!MK.some((x) => x.sym === picked)) picked = MK[0].sym; $('sym').value = picked; setMode('buy'); }
+  draw(); if (document.activeElement !== $('amt')) quote();
+  const top = MK.slice().sort((a, b) => b.apr - a.apr)[0], avg = MK.reduce((a, x) => a + x.apr, 0) / MK.length;
+  $('kp').innerHTML = [['Highest funding now', top.sym + ' ' + pct(top.apr, 1), 'annualised, shorts are paid'], ['Average across markets', pct(avg, 1), MK.length + ' equity perps'], ['fTokens outstanding', usd(s.fTvl, 2), 'at index value'], ['Swaps and options open', usd(s.swapNotional + (s.optNotional || 0), 0), s.swaps + ' swap' + (s.swaps === 1 ? '' : 's') + ' · ' + (s.options || 0) + ' option' + (s.options === 1 ? '' : 's')]].map(([k, v, t]) => `<div class="card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${t}</div></div>`).join(''); return true; }
+load(); setInterval(load, 3000);

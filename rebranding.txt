@@ -1,0 +1,381 @@
+# VORTRA — Complete Rebranding & UI/UX Redesign
+
+## 1. Objective
+
+Transform the existing DELTA platform into VORTRA, a premium, next-generation derivatives infrastructure platform built on Elysium Chain.
+
+This is not simply a name replacement or color update. Redesign the visual identity, landing page, user experience and interactive 3D presentation to establish a distinctive financial technology brand.
+
+Inspect the entire existing repository, architecture, product functionality and dependencies before making changes.
+
+Preserve all existing protocol functionality.
+
+## 2. Brand Metadata
+
+Use the following metadata consistently throughout the platform:
+
+- **Project name:** VORTRA
+- **Token name:** Vortra
+- **Token ticker:** $VTR
+- **Website:** https://vortra.xyz
+- **X account:** https://x.com/VortraFi
+- **Blockchain:** Elysium Chain
+- **Logo and token image:** Use the supplied reference image as the official brand asset.
+- **Primary slogan:** Where markets converge.
+- **Project description:** The unified derivatives layer for tokenized equities on Elysium.
+
+VORTRA is inspired by the concepts of vortex and trajectory, representing the convergence, movement and transformation of financial forces.
+
+Use VORTRA consistently in marketing content and Vortra where title-case naming is appropriate.
+
+Do not generate or substitute another logo.
+
+## 3. Complete Rebranding
+
+Audit the entire repository and update existing DELTA branding wherever it is user-facing, including:
+
+- Landing page and application pages
+- Header, footer and navigation
+- Token images and token metadata
+- Favicon and application icons
+- Browser titles and page descriptions
+- Open Graph and Twitter metadata
+- Documentation and README files
+- Social media links
+- Loading screens and empty states
+- Notification messages
+- Manifest and relevant public configuration files
+
+Remove obsolete DELTA branding from the user experience.
+
+Do not blindly replace technical references to delta in financial calculations, delta-neutral strategies, contract interfaces or mathematical operations.
+
+Preserve existing contract addresses, ABIs, token decimals, chain configurations and integrations unless explicitly instructed otherwise.
+
+Do not invent a new VTR contract address or imply that a new token has already been deployed.
+
+## 4. Visual Design Direction
+
+Replace the existing dark theme with a premium light-theme design.
+
+The visual identity should combine institutional finance, precision engineering, mathematical geometry and modern technology.
+
+### Color palette
+
+- Primary brand color: #153B34
+- Secondary brand color: #246B59
+- Accent color: #79D6BC
+- Main background: #F5F7F6
+- Surface background: #FFFFFF
+- Primary text: #102A24
+- Secondary text: #687B75
+- Borders: #DEE7E3
+
+Use the supplied VORTRA logo as the primary reference for brand colors. Adjust the proposed palette to match the actual image where necessary.
+
+### Design principles
+
+- Generous whitespace
+- Strong typography hierarchy
+- Minimalist navigation
+- Subtle gradients
+- Clean architectural layouts
+- Refined shadows and borders
+- Premium frosted glass and metallic materials
+- Consistent spacing and component design
+
+Avoid generic cryptocurrency aesthetics, excessive rounded cards, neon glow, cyberpunk environments, unnecessary badges and excessive visual decoration.
+
+The platform should feel like sophisticated financial infrastructure, not a generic memecoin website.
+
+## 5. Signature 3D Model — The VORTRA Core
+
+Create a custom interactive 3D vortex sculpture inspired directly by the supplied VORTRA logo.
+
+The model must become the central visual identity of the landing page.
+
+### Geometry
+
+- Four curved, interlocking blades arranged around a central core.
+- Follow the rotational symmetry and recognizable silhouette of the supplied logo.
+- Each blade should represent one of VORTRA's four financial mechanisms.
+- Incorporate a central spherical or circular core.
+- Use smooth, precision-machined curved surfaces and beveled edges.
+- Ensure all four components can be animated independently.
+
+The four components represent:
+
+1. Hedged liquidity pools.
+2. Basis vaults.
+3. Tradable funding rates.
+4. Tokenized perpetual positions.
+
+The sculpture should resemble a sophisticated mathematical or kinetic engineering object rather than a conventional turbine, fan or spaceship component.
+
+### Materials and lighting
+
+- Brushed silver or polished aluminum.
+- Deep forest-green metallic surfaces.
+- Selective translucent emerald or mint glass.
+- Soft studio lighting.
+- Physically realistic reflections.
+- Subtle ambient occlusion.
+- Soft contact shadows.
+- White or off-white environment.
+
+Use procedural geometry where possible to allow complete control over model deformation and animation.
+
+Do not use a flat logo extrusion as the primary 3D model. Create a genuinely three-dimensional interpretation of the brand symbol.
+
+## 6. Interactive Mouse Motion
+
+Implement smooth, physically convincing mouse-responsive animations.
+
+### Cursor parallax
+
+The VORTRA Core should gently rotate and tilt based on mouse position.
+
+- Horizontal movement controls Y-axis rotation.
+- Vertical movement controls X-axis rotation.
+- Limit rotation to approximately 8–15 degrees.
+- Use spring-based interpolation or damping.
+- Gradually return to the default orientation when the cursor leaves.
+
+### Magnetic component interaction
+
+Individual vortex blades should subtly respond when the cursor approaches them.
+
+- Slight displacement.
+- Controlled rotational adjustment.
+- Local material highlight.
+- Smooth return to the original position.
+
+### Dynamic lighting
+
+Allow subtle changes in lighting and reflections according to mouse position.
+
+The interaction should communicate depth, material quality and physical presence.
+
+Avoid exaggerated movements or distracting cursor effects.
+
+## 7. Scroll-Driven 3D Storytelling
+
+Implement one persistent 3D scene that transforms throughout the landing page.
+
+Do not create unrelated 3D objects for each section.
+
+The same VORTRA Core should continuously evolve as the user scrolls.
+
+### Stage 1 — Hero: 0–15%
+
+Display the fully assembled VORTRA Core.
+
+- Slow continuous rotation.
+- Gentle floating motion.
+- Cursor-responsive tilt.
+- Premium studio reflections.
+
+Hero headline:
+
+**Where markets converge.**
+
+Supporting text:
+
+The unified derivatives layer for tokenized equities on Elysium.
+
+Primary CTA: Launch App
+
+Secondary CTA: Explore VORTRA
+
+### Stage 2 — Hedged Liquidity: 15–35%
+
+Separate two opposing vortex components.
+
+Create counter-rotating and counterbalancing movement to illustrate hedged market exposure.
+
+The geometry should communicate controlled market risk without implying that risk is completely eliminated.
+
+### Stage 3 — Basis Vaults: 35–55%
+
+Transform two curved blades into parallel flowing surfaces.
+
+One surface represents tokenized equities, while the other represents perpetual markets.
+
+- Animate convergence and divergence.
+- Visualize the difference between the two markets.
+- Add restrained directional flow effects.
+- Allow cursor movement to adjust the illustrative separation.
+
+Use this interaction to communicate the concept of basis trading.
+
+### Stage 4 — Tradable Funding: 55–75%
+
+Expose the internal circular structure of the vortex.
+
+Introduce directional particles moving through interconnected pathways.
+
+Visualize funding-rate exposure, transfer and circulation.
+
+The animation should be mathematical and precise rather than decorative.
+
+### Stage 5 — Tokenized Perpetuals: 75–90%
+
+Detach individual modular components from the vortex.
+
+Illustrate how perpetual positions can become independently transferable financial instruments, according to existing protocol functionality.
+
+Use controlled separation, rotation and floating motion.
+
+### Stage 6 — Unified Infrastructure: 90–100%
+
+Bring all four components back together.
+
+Reassemble the original VORTRA Core and restore the recognizable brand silhouette.
+
+Display the final call to action:
+
+**Four mechanisms. One derivatives layer.**
+
+CTA: Launch VORTRA
+
+### Animation requirements
+
+- Synchronize animation progress directly with scroll position.
+- Make all transitions reversible when scrolling upward.
+- Avoid hard cuts between stages.
+- Maintain visual continuity throughout the experience.
+- Do not hijack native scrolling.
+- Blend cursor interaction with scroll-driven animation.
+- Use cinematic camera movements without causing motion sickness.
+
+## 8. Landing Page Structure
+
+Redesign the landing page using the following structure:
+
+1. Minimal navigation and brand identity.
+2. Hero section featuring the interactive VORTRA Core.
+3. Protocol overview.
+4. Hedged liquidity pools.
+5. Basis vaults.
+6. Tradable funding rates.
+7. Tokenized perpetual positions.
+8. Unified protocol architecture.
+9. Final launch application CTA.
+10. Minimal footer with social links and documentation.
+
+Use concise, product-specific content.
+
+Preserve the actual financial functionality and terminology found in the existing project. Do not invent protocol features, performance metrics, TVL, yields or partnerships.
+
+## 9. Application UI Redesign
+
+Extend the light-theme design system to the existing functional application.
+
+Review all existing dashboards, trading interfaces, vaults, liquidity pages, funding markets and portfolio components.
+
+Improve:
+
+- Information hierarchy.
+- Trading controls.
+- Data visualization.
+- Position and balance displays.
+- Financial tables.
+- Input fields.
+- Navigation.
+- Responsive layouts.
+- Loading and error states.
+
+The application should prioritize clarity, speed and usability.
+
+Use minimal animation within financial interfaces. Reserve complex 3D animations for the marketing landing page.
+
+Maintain all existing transaction flows, wallet integrations and financial calculations.
+
+## 10. Technical Implementation
+
+Inspect the existing technology stack before introducing new dependencies.
+
+Recommended technologies where compatible:
+
+- Three.js
+- React Three Fiber
+- Drei
+- GSAP ScrollTrigger
+- GLSL shaders
+- CSS design tokens
+- Existing frontend framework and component system
+
+Use procedural geometry to construct the VORTRA Core.
+
+Use custom shader effects only where they materially improve the experience.
+
+Organize the 3D implementation into reusable components with separate responsibilities for:
+
+- Geometry.
+- Materials.
+- Lighting.
+- Camera.
+- Mouse interaction.
+- Scroll timeline.
+- Model state transitions.
+- Performance management.
+
+Avoid unnecessary framework migrations.
+
+## 11. Performance and Accessibility
+
+Target a smooth 60 FPS experience on capable desktop devices.
+
+Implement:
+
+- Lazy loading of the 3D scene.
+- Adaptive rendering quality.
+- Device pixel ratio limits.
+- Simplified mobile geometry.
+- Reduced-motion support.
+- Static image fallback for unsupported WebGL devices.
+- Proper resource disposal.
+- Pause rendering when the scene is outside the viewport.
+- Responsive text and content layouts.
+- Accessible contrast and keyboard navigation.
+
+Do not allow 3D rendering to interfere with application functionality or transaction execution.
+
+## 12. Implementation Workflow
+
+Execute the work in the following order:
+
+1. Inspect the repository and existing protocol implementation.
+2. Identify all branding assets and user-facing references.
+3. Establish the VORTRA design system.
+4. Integrate the supplied logo and token image.
+5. Prototype the interactive VORTRA Core.
+6. Implement mouse-responsive motion.
+7. Implement scroll-driven model transformations.
+8. Redesign the landing page.
+9. Apply the light theme to the application interface.
+10. Update metadata, documentation and social links.
+11. Run existing tests, type checks, linting and production builds.
+12. Test desktop and mobile layouts.
+13. Check for remaining obsolete DELTA branding.
+14. Review financial functionality for unintended regressions.
+
+Do not stop after producing a design proposal. Implement the changes directly in the existing repository.
+
+## 13. Acceptance Criteria
+
+The final result must:
+
+- Establish VORTRA as a completely independent brand identity.
+- Use the supplied official logo and correct $VTR metadata.
+- Present a consistent premium light-theme experience.
+- Include a recognizable, custom 3D vortex sculpture.
+- Support smooth mouse-responsive interaction.
+- Support meaningful scroll-driven 3D transformations.
+- Preserve all existing protocol functionality.
+- Work across desktop and mobile devices.
+- Pass applicable build, lint and type checks.
+
+The finished website should communicate the feeling of an advanced financial engine where multiple market forces converge into one unified derivatives infrastructure.
+
+Prioritize originality, visual quality, meaningful interaction and production readiness.
