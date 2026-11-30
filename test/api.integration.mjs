@@ -20,17 +20,32 @@ test('Next pages, independent ledger, all product flows and API validation', asy
   assert.equal(config.x, 'https://x.com/VortraFi');
   assert.equal(config.tokenImage, '/brand/vortra.png');
   assert.equal((await fetch(base + config.tokenImage)).headers.get('content-type'), 'image/png');
-  await t.test('six pages render their actual server-side content', async () => {
-    for (const [path, text] of [['/','Every stock token'],['/hooks','hedge themselves.'],['/vault','The whole basis trade,'],['/rates','Funding is a yield.'],['/positions','A perp position'],['/docs','How it ']]) {
+  await t.test('seven pages render their actual server-side content', async () => {
+    for (const [path, text] of [['/','From stock tokens'],['/app','One place for equity derivatives.'],['/hooks','hedge themselves.'],['/vault','The whole basis trade,'],['/rates','Funding is a yield.'],['/positions','A perp position'],['/docs','How VORTRA']]) {
       const r = await fetch(base + path); assert.equal(r.status, 200); const html = await r.text();
       assert.ok(html.includes(text), path); assert.ok(html.includes('/_next/'), 'Next assets');
       assert.ok(!html.includes('DELTA'), 'Obsolete branding on ' + path);
       if(path==='/'){
-        for(const section of ['top','thesis','live','products','roadmap','faq'])assert.ok(html.includes(`id="${section}"`),'Original fork section: '+section);
-        assert.ok(html.includes('next door.'));
+        for(const section of ['top','thesis','products','roadmap','faq'])assert.ok(html.includes(`id="${section}"`),'Marketing section: '+section);
+        for(const id of ['live','board','acts','bars','lsym'])assert.ok(!html.includes(`id="${id}"`),'Market data belongs in the app: '+id);
+        assert.ok(html.includes('href="/app"'));
+        assert.ok(html.includes('to a full derivatives book'));
+        assert.ok(html.includes('on the perps.'));
         assert.ok(html.includes('$VTR'));
-        const script=await fetch(base+'/scripts/landing.js');assert.equal(script.status,200);assert.ok((await script.text()).includes('/brand/vortra.png'));
+        const script=await fetch(base+'/scripts/landing.js');assert.equal(script.status,200);assert.ok((await script.text()).includes("chrome('/')"));
+        assert.ok(html.includes('three-dimensional point cloud'),'The original hero includes the animated particle vortex');
         assert.ok(!html.includes('v-core-host'),'Custom 3D redesign is not part of the original fork baseline');
+      }
+      if(path==='/app'){
+        for(const id of ['overview-board','overview-funding','overview-activity','overview-account','overview-connect'])assert.ok(html.includes(`id="${id}"`),'Application panel: '+id);
+        assert.ok(html.includes('virtual USDC'));
+        assert.equal((await fetch(base+'/scripts/app.js')).status,200);
+      }
+      if(path==='/docs'){
+        for(const id of ['docs-search','intro','quick-start','data','ledger','hook','vault','ftoken','swap','opt','pos','fees','api','risk'])assert.ok(html.includes(`id="${id}"`),'Documentation topic: '+id);
+        assert.ok(html.includes('On this page'));
+        assert.ok(html.includes('dNAV'));
+        assert.ok(html.includes('GET /api/markets'));
       }
     }
   });

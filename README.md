@@ -2,7 +2,9 @@
 
 A Next.js fork of the original DELTA website and trading application at commit `5e4e96a11bc178f03459335a0a7438e1a03dcde4`.
 
-This is the original dark interface, landing-page structure, typography, market board, product sections, roadmap and documentation. Branding uses VORTRA, the Vortra token ticker `$VTR`, and the supplied official image at `public/brand/vortra.png`. The original particle field uses that image's silhouette rather than DELTA's triangular mark. No custom Three.js landing redesign is included.
+The interface retains the original dark styling, typography, product explanations, roadmap and documentation. Branding uses VORTRA, the Vortra token ticker `$VTR`, and the supplied official image at `public/brand/vortra.png`.
+
+The first-screen particle field forms a three-dimensional interpretation of VORTRA's four-blade mark, central sphere and orbit. Three.js renders the points with surface flow, perspective, depth lighting and a brief gathering sequence. The field slowly rotates and disperses as the hero scrolls away. There is no cursor-following interaction. Reduced motion shows the complete static point cloud, and rendering pauses below the first screen or in hidden tabs. Browsers without WebGL use perspective projection of the same geometry on a canvas. The rest of the original layout stays intact.
 
 ## Run
 
@@ -28,7 +30,11 @@ npm.cmd start
 - `src/lib/runtime.cjs`: live/demo feeds and ledger persistence.
 - `public/fonts`: self-hosted Archivo and Geist Mono, with their SIL Open Font License notices.
 
-Routes: `/`, `/hooks`, `/vault`, `/rates`, `/positions`, `/docs`.
+Routes: `/`, `/app`, `/hooks`, `/vault`, `/rates`, `/positions`, `/docs`.
+
+The landing page (`/`) contains the project story, mechanism explanations, comparison, roadmap, FAQ and token information. Its navigation links to Thesis, Products, Roadmap and Docs, with an **Open App** action leading to `/app`. Landing and documentation pages do not display wallet controls or refresh accounts.
+
+The app overview (`/app`) contains market quotes, searchable/sortable markets, protocol metrics, funding rankings, activity and connected account balances. Product routes contain the swap, liquidity, vault, funding and position workflows. All app routes expose the wallet connection button, including on mobile. Header market-status panels are removed; the app retains a separate feed-status notice and explicit simulation disclosure.
 
 ## Configuration
 

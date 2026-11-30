@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { default: 'VORTRA · The derivatives layer for tokenized equities', template: '%s' },
   description: brand.description,
   applicationName: brand.name,
-  icons: { icon: { url: '/icon?v=3', sizes: '64x64', type: 'image/png' }, ...(brand.logo ? { apple: brand.logo } : {}) },
+  icons: { icon: { url: '/icon?v=5', sizes: '64x64', type: 'image/png' }, ...(brand.logo ? { apple: brand.logo } : {}) },
   openGraph: { title: 'VORTRA · The derivatives layer for tokenized equities', description: brand.description, siteName: brand.name, type: 'website', url: brand.website },
   twitter: { card: 'summary_large_image', site: '@VortraFi', title: 'VORTRA · The derivatives layer for tokenized equities', description: brand.description },
 };

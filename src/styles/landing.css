@@ -6,10 +6,11 @@ section{position:relative;padding:clamp(80px,10vw,140px) 0}
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}.reveal.in{opacity:1;transform:none}
 .rowc{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
 #top{height:100vh;min-height:620px;padding:0;position:sticky;top:0;z-index:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#field{position:absolute;inset:0;width:100%;height:100%}
+#field{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .3s}#field.is-ready{opacity:1}
 .hero-h{position:relative;text-align:center;font:500 clamp(40px,6.6vw,94px)/.98 var(--display);font-stretch:118%;letter-spacing:-.03em;color:var(--head);text-shadow:0 0 40px #0b0b0b,0 0 80px #0b0b0b,0 0 120px #0b0b0b;padding:0 20px;margin-top:6vh}
 .cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:22px;height:22px;border:1px solid var(--line2);border-radius:4px;display:flex;align-items:center;justify-content:center;font:10px var(--mono);color:var(--fog)}
 .over{position:relative;z-index:1;background:var(--void)}
+#thesis,#products,#roadmap{scroll-margin-top:110px}
 .ledger{margin-top:56px;padding:22px 26px}.ledger .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px;flex-wrap:wrap}.ledger .yr{font:500 34px var(--display);font-stretch:112%;font-variant-numeric:tabular-nums}
 .cols{display:grid;grid-template-columns:1fr 1fr}.cols>div{padding:8px 26px 8px 0}.cols>div+div{border-left:1px solid var(--line);padding:8px 0 8px 26px}
 .lrow{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.lrow span:first-child{color:var(--fog)}.lrow span:last-child{font:400 12px var(--mono);color:var(--ice);text-align:right}.lrow span.open{color:var(--steel)}.lrow span.held{color:var(--chrome)}
@@ -31,10 +32,11 @@ section{position:relative;padding:clamp(80px,10vw,140px) 0}
 .tline>div{position:relative}.tline>div:before{content:'';position:absolute;top:-30px;left:0;width:7px;height:7px;background:var(--chrome)}.tline .ph{display:flex;justify-content:space-between;font:400 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--fog);margin-bottom:10px}.tline .ph b{color:var(--ice);font-weight:400}
 .tline p{font-size:13px;color:var(--fog);line-height:1.6}.tline p strong{color:var(--ice);font-weight:500}.tline a{color:var(--chrome)}
 .faq{margin-top:56px;border-top:1px solid var(--line)}.faq>div{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;padding:26px 0;border-bottom:1px solid var(--line)}.faq h5{font:500 19px/1.35 var(--display);font-stretch:108%}.faq p{color:var(--fog);font-size:14px;line-height:1.7}.faq a{color:var(--chrome)}
-.follow{min-height:720px;display:flex;align-items:center;overflow:hidden}#rays{position:absolute;inset:0;width:100%;height:100%}
+.follow{min-height:720px;display:flex;align-items:center;overflow:hidden}#rays{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .follow .wrap{position:relative;display:grid;grid-template-columns:1fr 2fr 1fr;align-items:end;gap:20px;width:100%}
 .follow h2{font:500 clamp(40px,6vw,84px)/1 var(--display);font-stretch:118%;text-align:center;color:var(--ice);letter-spacing:-.02em}
 .follow .side a{display:inline-block;margin-right:16px;font-size:13px}.follow .side p{font:400 12px var(--mono);color:var(--fog);margin-top:6px}
 .ca{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line2);padding:10px 14px;border-radius:8px;cursor:pointer;font:400 12px var(--mono);max-width:100%}.ca code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:900px){.cols{grid-template-columns:1fr}.cols>div+div{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}.stats{grid-template-columns:1fr 1fr}.feed{grid-template-columns:1fr}.bar{grid-template-columns:86px 1fr 74px;font-size:12.5px}.cmp{grid-template-columns:1fr}.cmp>div{border-right:0;border-bottom:1px solid var(--line)}.tline{grid-template-columns:1fr;padding-top:0}.tline:before,.tline>div:before{display:none}
   .faq>div{grid-template-columns:1fr;gap:10px}.follow .wrap{grid-template-columns:1fr;text-align:center}.follow .side{text-align:center!important}.spread .disp{white-space:normal}}
+@media(prefers-reduced-motion:reduce){#field{transition:none}}
