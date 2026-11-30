@@ -39,7 +39,8 @@ test('every application route exposes wallet connection and product navigation',
     const html=f.context.headerMarkup(path);
     assert.match(html,/id="wbtn"/);
     assert.match(html,/Connect wallet/);
-    for(const route of ['/app','/hooks','/vault','/rates','/positions','/docs'])assert.ok(html.includes(`href="${route}"`));
+    for(const route of ['/hooks','/vault','/rates','/positions','/docs'])assert.ok(html.includes(`href="${route}"`));
+    assert.doesNotMatch(html,/Overview|href="\/app"/);
     assert.doesNotMatch(html,/id="navh"|class="pill"|GitHub|href="\/#thesis"/);
     f.context.chrome(path);
     await new Promise(setImmediate);
