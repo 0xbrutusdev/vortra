@@ -1,11 +1,11 @@
-/* VORTRA: polished silver on black. Wide Archivo headlines, Geist Mono labels on hairlines,
+/* DELTA: polished silver on black. Wide Archivo headlines, Geist Mono labels on hairlines,
    wireframe panels with corner ticks, a floating pill nav. Shared by every page. */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist+Mono:wght@400;500&display=swap');
 :root{--void:#0b0b0b;--carbon:#111111;--graphite:#181818;--iron:#34363a;--steel:#5b5d62;--fog:#8e9096;--ice:#ededed;--head:#e4e5e8;--silver:#c8ccd2;--chrome:#f1f2f4;--gun:#8b9099;
   --line:rgba(237,237,237,.13);--line2:rgba(237,237,237,.34);--ok:#a9e6c0;--bad:#ff5a4d;
-  --display:"Archivo",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;
+  --display:var(--font-archivo),ui-sans-serif,system-ui,sans-serif;--mono:var(--font-geist-mono),ui-monospace,Menlo,Consolas,monospace;
   /* names the app pages use */--bg:var(--void);--bg2:var(--carbon);--card:var(--carbon);--or:var(--silver);--or2:var(--chrome);--hot:var(--gun);--tx:var(--ice);--mu:var(--fog);--dim:var(--steel);color-scheme:dark}
 *,*:before,*:after{box-sizing:border-box;margin:0;padding:0}
+[hidden]:not([hidden="until-found"]){display:none!important}
 html{background:var(--void);scroll-behavior:smooth;scrollbar-color:var(--iron) var(--void)}
 body{background:var(--void);color:var(--ice);font:400 16px/1.5 var(--display);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
 ::selection{background:var(--chrome);color:var(--void)}
@@ -44,7 +44,7 @@ th{text-align:left;font:400 10px var(--mono);color:var(--fog);letter-spacing:.16
 td{padding:12px;border-bottom:1px solid var(--line);font-family:var(--mono)}tr.new td{animation:fl 1.4s}@keyframes fl{0%{background:rgba(210,214,220,.2)}}
 .mono-trunc{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
 code,pre{font-family:var(--mono)}
-footer.foot{border-top:1px solid var(--line);margin-top:110px;padding:30px 0 40px}
+footer.foot{position:relative;z-index:1;background:var(--void);border-top:1px solid var(--line);margin-top:110px;padding:30px 0 40px}
 footer.foot .wrap{display:grid;grid-template-columns:auto 1fr;gap:18px 40px;align-items:start}
 footer.foot .fl{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:flex-end}footer.foot .fl a{font:400 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fog)}footer.foot .fl a:hover{color:var(--ice)}
 footer.foot p{grid-column:1/-1;font:400 11px/1.7 var(--mono);color:var(--steel);max-width:760px}
@@ -77,9 +77,38 @@ footer.foot p{grid-column:1/-1;font:400 11px/1.7 var(--mono);color:var(--steel);
 header.nav nav a.mob{display:none}
 @media(max-width:520px){header.nav.open nav a.mob{display:flex}}
 
-/* Local fork source status and keyboard affordances. */
-.source-notice{position:fixed;bottom:10px;right:12px;z-index:65;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:rgba(11,11,11,.94);color:var(--fog);font:400 11px var(--mono);pointer-events:none}
-.dot.offline{background:var(--fog);box-shadow:none;animation:none}
-:focus-visible{outline:2px solid var(--chrome);outline-offset:4px}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23c8ccd2' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
-@media(max-width:520px){.source-notice{max-width:calc(100vw - 24px);font-size:10px}}
+/* Official VORTRA image, framed in the original mark dimensions. */
+.logo-image{display:inline-block;position:relative;width:24px;height:24px;flex-shrink:0;overflow:visible;background:transparent}.logo-image img{position:absolute;width:140%;height:140%;max-width:none;left:-20%;top:-20%;object-fit:contain}.mark .logo-image{width:54px;height:54px}
+.page-load-state{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 18px;margin:24px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--carbon);font-size:13px;line-height:1.6;color:var(--fog)}.page-load-state.has-error{border-color:#897049;color:#d9bd91}.page-load-state button{min-height:38px;flex-shrink:0}.source-notice{display:none}
+
+/* Present the official green-and-white silhouette directly on the dark header.
+   Clip only the outside paper; keep the white inner blades intact. */
+header.nav .logo-image{width:40px;height:40px;background:transparent;border:0;box-shadow:none;border-radius:0}
+@media(max-width:520px){header.nav .logo-image{width:34px;height:34px}}
+@media(max-width:380px){header.nav{gap:8px;padding-left:12px}header.nav .logo-image{width:32px;height:32px}}
+
+/* Public navigation opens the app; account controls belong to application routes. */
+header.nav .header-social{padding:11px 12px}.connect-short{display:none}
+header.nav.nav-application .ow{display:inline-flex}
+.source-notice{display:block;position:fixed;bottom:10px;right:12px;z-index:45;max-width:calc(100vw - 24px);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--carbon);font:10px/1.5 var(--mono);color:var(--fog);pointer-events:none}
+@media(max-width:640px){header.nav .header-social,.connect-long,.wallet-balance{display:none}.connect-short{display:inline}header.nav{gap:8px}header.nav .burger{padding:10px}header.nav .ow,header.nav .open-app{padding:11px 12px;font-size:10px;letter-spacing:.08em}}
+
+/* Wide masthead: brand, centered navigation, then compact account actions. */
+header.nav{top:0;left:0;right:0;transform:none;width:100%;max-width:none;min-height:88px;padding:18px 32px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:32px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(11,11,11,.92);box-shadow:none}
+header.nav .logo{font-size:20px;letter-spacing:.08em;gap:12px}
+header.nav nav{display:flex;justify-content:center;gap:clamp(18px,2.4vw,46px)}
+header.nav nav a{font:400 14px/1.4 var(--display);letter-spacing:.015em;text-transform:none}
+.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:22px;min-width:0}
+header.nav .header-social{padding:8px 0;border:0;border-radius:0;background:none;color:var(--silver)}
+header.nav .header-social svg{width:17px;height:17px}
+header.nav .header-social:hover{color:var(--chrome)}
+.header-contract{display:flex;align-items:center;gap:10px;border:1px solid var(--line2);border-radius:3px;padding:7px 10px;background:transparent;color:var(--silver);font:11px/1.2 var(--mono);letter-spacing:.06em;white-space:nowrap;cursor:pointer}
+.header-contract span{color:var(--fog)}.header-contract:disabled{cursor:default}
+header.nav .ow{padding:9px 13px;border-radius:3px;letter-spacing:.09em}
+header.nav .open-app{padding:8px 0;border:0;border-radius:0;background:none;font:400 15px/1.4 var(--display);letter-spacing:0;text-transform:none;gap:12px}
+header.nav .open-app:hover{color:var(--chrome);background:none;text-decoration:underline;text-underline-offset:5px}
+.launch-dot{width:9px;height:9px;border-radius:50%;background:#a9e6c0;flex-shrink:0}
+header.nav .burger{display:none;border-radius:3px}
+@media(max-width:1240px){header.nav{grid-template-columns:1fr auto auto;gap:20px;padding:16px 24px;min-height:80px}header.nav nav{display:none}header.nav .burger{display:inline-flex}header.nav.open nav{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;justify-content:flex-start;padding:12px 24px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--void)}header.nav.open nav a{padding:14px 0}.header-actions{gap:20px}}
+@media(max-width:760px){header.nav{padding:14px 20px;gap:16px;min-height:74px}.header-contract{display:none}.header-actions{gap:14px}header.nav .logo{font-size:18px}}
+@media(max-width:420px){header.nav{padding:12px;gap:10px;min-height:68px}header.nav .logo{font-size:15px;gap:8px}header.nav .open-app{font-size:13px;gap:8px}header.nav .ow{padding:9px;font-size:9px}header.nav .burger{padding:9px}}

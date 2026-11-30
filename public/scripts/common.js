@@ -1,7 +1,8 @@
 // shared pill nav, footer, wallet and helpers for every VORTRA page
 const X_URL = 'https://x.com/VortraFi', GH_URL = '';
 // Use the supplied artwork immediately, with the same tight framing as the landing header.
-const LOGO = '<span class="logo-icon is-official"><img src="/brand/vortra.png" alt="" width="38" height="38"></span>';
+const LOGO = '<span class="logo-image"><img src="/brand/vortra.png" alt="" width="36" height="36"></span>';
+const SITE_NAV = [['/#thesis', 'Thesis'], ['/#products', 'Products'], ['/#roadmap', 'Roadmap'], ['/docs', 'Docs']];
 const NAV = [['/hooks', 'Hooks'], ['/vault', 'Basis vault'], ['/rates', 'Funding rates'], ['/positions', 'Position tokens'], ['/docs', 'Docs']];
 const XI = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9 6-6.9Zm-1.3 19.4h2L6.5 3.3H4.3l13.3 17.3Z"/></svg>';
 const GI = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>';
@@ -28,7 +29,7 @@ function say(m, ok) { const e = $('msg'); if (e) { e.textContent = m || ''; e.cl
 const DW = { addr: (localStorage.getItem('delta_w') || '').toLowerCase(), acct: null, cfg: null, subs: [] };
 const onAccount = (f) => { DW.subs.push(f); if (DW.acct) f(DW.acct); };
 async function refreshAccount() { if (!DW.addr) return null; const a = await api('/api/account', { wallet: DW.addr }); if (a.error) return null; setAccount(a); return a; }
-function setAccount(a) { DW.acct = a; const b = $('wbtn'); if (b) b.innerHTML = `<span class="dot"></span>${short(a.wallet)} · ${usd(a.usdc, 0)}`; DW.subs.forEach((f) => f(a)); }
+function setAccount(a) { DW.acct = a; const b = $('wbtn'); if (b) b.innerHTML = `<span class="dot"></span>${short(a.wallet)}<span class="wallet-balance"> &middot; ${usd(a.usdc, 0)}</span>`; DW.subs.forEach((f) => f(a)); }
 // every write goes through here: POST, show the result, refresh the account
 async function act(u, b, okMsg) {
   if (!DW.addr) { connect(); return null; }
@@ -64,12 +65,18 @@ function createPageLoader(read, label) {
   setReady(false);
   const run = () => {
     if(pending) return pending;
+    retry.hidden=true;
     retry.disabled=true;
+    if(!loaded || !panel.hidden) {
+      panel.hidden=false;
+      panel.classList.remove('has-error');
+      text.textContent=loaded ? `Refreshing ${label}…` : `Loading ${label}…`;
+    }
     panel.setAttribute('aria-busy','true');
     pending=(async()=> {
       try {
         if(await Promise.resolve().then(read) !== true) throw Error('Data unavailable');
-        loaded=true; setReady(true); panel.hidden=true;
+        loaded=true; setReady(true); panel.hidden=true; panel.classList.remove('has-error');
       } catch {
         setReady(false); panel.hidden=false; panel.classList.add('has-error'); retry.hidden=false;
         text.textContent=loaded ? `Unable to refresh ${label}. Displayed values are outdated; trading is paused.` : `Unable to load ${label}. Check your connection and retry.`;
@@ -77,7 +84,7 @@ function createPageLoader(read, label) {
     })();
     return pending;
   };
-  retry.onclick = () => { text.textContent=`Retrying ${label}…`; return run(); };
+  retry.onclick = run;
   return {run};
 }
 function setAddr(a) { DW.addr = a.toLowerCase(); localStorage.setItem('delta_w', DW.addr); document.querySelector('.dlg')?.remove(); refreshAccount().then(() => toast('Connected ' + short(DW.addr))); }
@@ -114,38 +121,56 @@ function connect() {
   if ($('cOut')) $('cOut').onclick = () => { localStorage.removeItem('delta_w'); location.reload(); };
 }
 
+
+function isAppPage(active) {
+  return ['/app', '/hooks', '/vault', '/rates', '/positions'].includes(active);
+}
+function headerMarkup(active, links) {
+  const app = isAppPage(active);
+  return '<a class="logo" href="/">' + LOGO + '<span>VORTRA</span></a><nav aria-label="' + (app ? 'Application' : 'Website') + '">' + (links || (app ? NAV : SITE_NAV)).map(([u,l]) => '<a href="'+u+'" class="'+(active===u?'on':'')+'"'+(active===u?' aria-current="page"':'')+'>'+l+'</a>').join('') + '</nav><div class="header-actions">' + (X_URL ? '<a class="pbtn header-social" href="'+X_URL+'" target="_blank" rel="noopener" aria-label="VORTRA on X">'+XI+'</a>' : '') + '<button class="header-contract" id="header-contract" type="button" disabled aria-label="VTR contract address coming soon">$VTR <span>Coming soon</span></button>' + (app ? '<button class="pbtn ow" id="wbtn"><span class="connect-long">Connect wallet</span><span class="connect-short">Connect</span> &#8599;</button>' : '<a class="pbtn open-app" href="/app">Open App <span class="launch-dot" aria-hidden="true"></span></a>') + '</div><button class="pbtn burger" aria-label="Toggle navigation" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>';
+}
 function chrome(active, links) {
-  const h = document.createElement('header'); h.className = 'nav';
-  h.innerHTML = `<a class="logo" href="/">${LOGO}<span>VORTRA</span></a><nav>${(links || NAV).map(([u, l]) => `<a href="${u}" class="${active === u ? 'on' : ''}">${l}</a>`).join('')}<a href="#" class="mob" id="wnav">Account</a></nav><span class="pill"><span class="dot"></span><span id="navh">hyperliquid</span></span>${X_URL ? `<a class="pbtn" style="padding:11px 12px" href="${X_URL}" target="_blank" rel="noopener" aria-label="VORTRA on X">${XI}</a>` : ''}${GH_URL ? `<a class="pbtn" style="padding:11px 12px" href="${GH_URL}" target="_blank" rel="noopener" aria-label="VORTRA on GitHub">${GI}</a>` : ''}<button class="pbtn ow" id="wbtn">Connect ↗</button><button class="pbtn burger" aria-label="menu">menu</button>`;
+  const app = isAppPage(active);
+  const h = document.createElement('header'); h.className = 'nav ' + (app ? 'nav-application' : 'nav-marketing');
+  h.innerHTML = headerMarkup(active, links);
   document.body.prepend(h);
-  const menu = h.querySelector('.burger'); menu.setAttribute('aria-expanded','false');
+  const menu = h.querySelector('.burger');
   menu.onclick = () => menu.setAttribute('aria-expanded',String(h.classList.toggle('open')));
-  h.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => { h.classList.remove('open'); menu.setAttribute('aria-expanded','false'); }));
+  h.querySelectorAll('nav a').forEach(a => a.addEventListener('click', () => { h.classList.remove('open'); menu.setAttribute('aria-expanded','false'); }));
   h.addEventListener('keydown', e => { if(e.key==='Escape'){ h.classList.remove('open'); menu.setAttribute('aria-expanded','false'); menu.focus(); } });
-  $('wbtn').onclick = connect; $('wnav').onclick = (e) => { e.preventDefault(); connect(); };
+  if(app) $('wbtn').onclick = connect;
   const f = document.createElement('footer'); f.className = 'foot';
-  f.innerHTML = `<div class="wrap"><a class="logo" href="/">${LOGO}<span>VORTRA</span></a><div class="fl">${NAV.map(([u, l]) => `<a href="${u}">${l}</a>`).join('')}${X_URL ? `<a href="${X_URL}" target="_blank" rel="noopener">X</a>` : ''}${GH_URL ? `<a href="${GH_URL}" target="_blank" rel="noopener">GitHub</a>` : ''}</div><p>VORTRA is a derivatives layer for tokenized equities on Elysium. Every pool, vault, rate and position is marked to Hyperliquid's oracle price, mark price and hourly funding. Leverage and funding-rate products can lose the full margin posted.</p></div>`;
+  const footerLinks = app ? NAV : [...SITE_NAV, ['/app', 'Open App']];
+  f.innerHTML = '<div class="wrap"><a class="logo" href="/">'+LOGO+'<span>VORTRA</span></a><div class="fl">'+footerLinks.map(([u,l])=>'<a href="'+u+'">'+l+'</a>').join('')+(X_URL?'<a href="'+X_URL+'" target="_blank" rel="noopener">X</a>':'')+'</div><p>VORTRA is a derivatives layer for tokenized equities on Elysium. The app uses a simulation ledger priced from Hyperliquid. Leverage and funding-rate products can lose the full margin posted.</p></div>';
   document.body.append(f);
-  const notice = document.createElement('div'); notice.className = 'source-notice'; notice.setAttribute('role', 'status'); notice.textContent = 'Simulation ledger · checking market feed'; document.body.append(notice);
-  api('/api/config').then((c) => {
+  api('/api/config').then(c => {
     if (!c.error) {
       DW.cfg = c;
       if (typeof c.logo === 'string' && /^\/(?!\/)/.test(c.logo)) document.querySelectorAll('a.logo').forEach(a => {
-        const icon = a.querySelector('.logo-icon'), img = icon?.querySelector('img');
+        const icon = a.querySelector('.logo-image'), img = icon?.querySelector('img');
         if (img) img.src = c.logo;
         icon?.classList.toggle('is-official', c.logo === '/brand/vortra.png');
       });
+      const contract = $('header-contract');
+      if(contract && /^0x[\da-f]{40}$/i.test(c.mint || '')) {
+        contract.disabled=false;
+        contract.innerHTML='$VTR <span>'+esc(short(c.mint))+'</span>';
+        contract.setAttribute('aria-label','Copy VTR contract address');
+        contract.title=c.mint;
+        contract.onclick=()=>copy(c.mint);
+      }
+      const ca = $('ca');
+      if(ca) { ca.innerHTML = '<span class="cap">$VTR</span><code>'+esc(c.mint || 'Coming soon')+'</code>'; if(c.mint) { ca.tabIndex=0; ca.setAttribute('role','button'); ca.setAttribute('aria-label','Copy VTR contract address'); ca.onclick=()=>copy(c.mint); ca.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();copy(c.mint);}}; } }
     }
-    refreshAccount();
+    if(app) refreshAccount();
   });
-  const tickH = async () => {
-    const s = await api('/api/stats'); const e = $('navh');
-    const label = s.error ? 'feed unavailable' : s.demo ? 'offline demo' : s.live ? s.markets + ' markets live' : 'stale prices';
-    if (e) e.textContent = label;
-    h.querySelector('.pill .dot')?.classList.toggle('offline', !s.live);
-    notice.textContent = s.demo ? 'Simulation ledger · offline demo prices' : s.live ? 'Simulation ledger · Hyperliquid prices' : 'Simulation ledger · stale prices · trading paused';
-    if ($('lnote')) $('lnote').textContent = s.demo ? 'captured prices · offline simulation' : s.live ? 'numbers from Hyperliquid, refreshed every 3 seconds' : 'cached prices · waiting for Hyperliquid';
-    if ($('fH')) $('fH').parentElement.innerHTML = `<span id="fH">${Number(s.markets) || 16}</span> ${s.demo ? 'markets · offline simulation' : s.live ? 'markets live from Hyperliquid' : 'cached markets · feed unavailable'}`;
-  };
-  tickH(); setInterval(tickH, 6000); setInterval(refreshAccount, 6000); return h;
+  if(app) {
+    const notice = document.createElement('div'); notice.className='source-notice'; notice.setAttribute('role','status'); notice.textContent='Simulation ledger - checking market feed'; document.body.append(notice);
+    const tickH = async () => {
+      const s = await api('/api/stats');
+      notice.textContent = s.error ? 'Simulation ledger - feed unavailable' : s.demo ? 'Simulation ledger - offline demo prices' : s.live ? 'Simulation ledger - Hyperliquid prices' : 'Simulation ledger - stale prices - trading paused';
+    };
+    tickH(); setInterval(tickH,6000); setInterval(refreshAccount,6000);
+  }
+  return h;
 }
