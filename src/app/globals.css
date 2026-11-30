@@ -1,4 +1,4 @@
-/* VORTRA: polished silver on black. Wide Archivo headlines, Geist Mono labels on hairlines,
+/* DELTA: polished silver on black. Wide Archivo headlines, Geist Mono labels on hairlines,
    wireframe panels with corner ticks, a floating pill nav. Shared by every page. */
 :root{--void:#0b0b0b;--carbon:#111111;--graphite:#181818;--iron:#34363a;--steel:#5b5d62;--fog:#8e9096;--ice:#ededed;--head:#e4e5e8;--silver:#c8ccd2;--chrome:#f1f2f4;--gun:#8b9099;
   --line:rgba(237,237,237,.13);--line2:rgba(237,237,237,.34);--ok:#a9e6c0;--bad:#ff5a4d;
@@ -76,9 +76,6 @@ footer.foot p{grid-column:1/-1;font:400 11px/1.7 var(--mono);color:var(--steel);
 header.nav nav a.mob{display:none}
 @media(max-width:520px){header.nav.open nav a.mob{display:flex}}
 
-/* Local fork source status and keyboard affordances. */
-.source-notice{position:fixed;bottom:10px;right:12px;z-index:65;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:rgba(11,11,11,.94);color:var(--fog);font:400 11px var(--mono);pointer-events:none}
-.dot.offline{background:var(--fog);box-shadow:none;animation:none}
-:focus-visible{outline:2px solid var(--chrome);outline-offset:4px}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23c8ccd2' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
-@media(max-width:520px){.source-notice{max-width:calc(100vw - 24px);font-size:10px}}
+/* Official VORTRA image, framed in the original mark dimensions. */
+.logo-image{display:inline-block;position:relative;width:24px;height:24px;flex-shrink:0;overflow:hidden;border-radius:50%;background:#fff}.logo-image img{position:absolute;width:150%;height:150%;max-width:none;left:-25%;top:-25%;object-fit:contain}.mark .logo-image{width:54px;height:54px}
+.page-load-state{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 18px;margin:24px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--carbon);font-size:13px;line-height:1.6;color:var(--fog)}.page-load-state.has-error{border-color:#897049;color:#d9bd91}.page-load-state button{min-height:38px;flex-shrink:0}.source-notice{display:none}
