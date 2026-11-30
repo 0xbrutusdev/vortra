@@ -37,6 +37,8 @@ The current application is a simulation ledger. Selecting a valid EVM address op
 
 ## Interactive landing and market terminal
 
+Typography follows DELTA's live stylesheet: variable Archivo for body text and expanded medium-weight headings, Geist Mono for interface labels and financial data. Fonts are self-hosted through next/font/local with preloading; no runtime Google Fonts stylesheet is required. The SIL Open Font License notices are included under public/fonts. Headline width, tracking and weight follow the source, with responsive sizes adapted to VORTRA's existing layout.
+
 The hero uses a transparent Three.js rendering of the four-part VORTRA sculpture. It initializes on page load, independently of mouse movement. Pointer-driven tilt, magnetic displacement and lighting are disabled. The three former scene/scroll captions have been removed.
 
 On initial load, the model area stays transparent until the actual WebGL scene has rendered its first successful frame. No approximate poster or alternate logo is displayed while loading. Transient initialization and context-loss failures get bounded retries. If all retries fail, a small unavailable message appears. GPU resources are released on unmount and initialization failure.
@@ -78,6 +80,8 @@ Browser rendering, mouse behavior and mobile layout still require visual QA when
 ## Deployment
 
 Build with npm run build and run npm start on one persistent Node.js instance with a writable DATA_PATH on a mounted volume. The file-backed ledger must not be shared between replicas or hosted on ephemeral serverless storage. A transactional database and authenticated accounts are necessary before scaling or handling real value.
+
+Vercel preview deployments resolve relative DATA_PATH values beneath the function's writable temporary directory. This prevents read-only filesystem errors from rolling back fresh prices. The API labels storage as ephemeral, and the vault chart explains that preview history can reset across server restarts or instances. A single recorded price is shown as a point; a curve appears as more genuine observations accumulate. This preview mode is not persistent storage. Use a durable database or a persistent server host for shared vault balances and continuous history.
 
 Market reads are coalesced and request-driven. The app polls during use; no feed runs when there is no traffic. The original 300-second accrual cap after outages is retained. Seven-day funding history is fetched asynchronously while serving traffic.
 

@@ -32,6 +32,34 @@ test('a committed trade survives runtime recreation', () => run(`
   })().catch(e => {console.error(e);process.exitCode=1});
 `));
 
+test('Vercel preview persists fresh quotes in temporary storage and accumulates real vault history', () => run(`
+  (async () => {
+    const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+    const temporaryRoot=path.dirname(process.env.DATA_PATH);
+    os.tmpdir=()=>temporaryRoot;
+    process.env.DATA_PATH='preview/ledger.json';
+    const rows=require('./src/lib/market-snapshot.json');
+    let now=Date.now();Date.now=()=>now;
+    globalThis.fetch=async (_url,init)=>{
+      if(JSON.parse(init.body).type==='fundingHistory')return {ok:true,json:async()=>[]};
+      return {ok:true,json:async()=>[{universe:rows.map(m=>({name:'xyz:'+m.sym,maxLeverage:m.maxLev}))},rows.map(m=>({oraclePx:m.oracle,markPx:m.mark,funding:m.funding,dayNtlVlm:m.vol24,openInterest:m.oi/m.mark,prevDayPx:m.oracle}))]};
+    };
+    const runtime=require('./src/lib/runtime.cjs');
+    await runtime.refresh();
+    const first=runtime.get('vault');
+    assert.equal(first.live,true);
+    assert.equal(first.storage,'ephemeral');
+    assert.equal(first.history.length,1);
+    assert.ok(fs.existsSync(path.join(temporaryRoot,'vortra','preview','ledger.json')));
+    now+=61000;await runtime.refresh();
+    const next=runtime.get('vault');
+    assert.equal(next.live,true);
+    assert.equal(next.history.length,2);
+    assert.equal(next.history[1][0]-next.history[0][0],61000);
+    assert.equal(next.history[1][1],next.nps);
+  })().catch(e=>{console.error(e);process.exitCode=1});
+`, {DEMO_MODE:'false',VERCEL:'1'}));
+
 test('a failed disk commit rolls the in-memory trade back', () => run(`
   (async () => {
     const assert = require('node:assert/strict');

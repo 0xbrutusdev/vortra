@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import '@/styles/light.css';
 import { brand } from '@/lib/brand';
+import { archivo, geistMono } from '@/lib/fonts';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || brand.website),
@@ -14,5 +15,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="light"><body>{children}</body></html>;
+  return <html lang="en" data-theme="light" className={`${archivo.variable} ${geistMono.variable}`}><body>{children}</body></html>;
 }

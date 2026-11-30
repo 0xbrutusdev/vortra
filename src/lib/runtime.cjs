@@ -3,13 +3,20 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { createEngine, STOCKS, C, isWallet } = require('./engine.cjs');
 const snapshot = require('./market-snapshot.json');
 const KEY = Symbol.for('vortra.next.runtime.v1');
 
 function createRuntime() {
   const demo = process.env.DEMO_MODE === 'true';
-  const dataPath = path.resolve(process.env.DATA_PATH || (demo ? 'data/demo-ledger.json' : 'data/ledger.json'));
+  const serverless = process.env.VERCEL === '1';
+  const configuredPath = process.env.DATA_PATH || (demo ? 'data/demo-ledger.json' : 'data/ledger.json');
+  // Vercel's application directory is read-only. Relative ledger paths are
+  // temporary preview state there; mounted storage on a persistent host is unchanged.
+  const dataPath = serverless && !path.isAbsolute(configuredPath)
+    ? path.resolve(os.tmpdir(), 'vortra', configuredPath)
+    : path.resolve(configuredPath);
   let db = {};
   try { db = JSON.parse(fs.readFileSync(dataPath, 'utf8')); }
   catch (error) { if (error.code !== 'ENOENT') throw new Error('Cannot read ledger: ' + error.message); }
@@ -76,14 +83,14 @@ function createRuntime() {
     try { await task; } finally { pending = null; }
   }
   const live = () => !demo && lastOk > 0 && Date.now() - lastOk < 30000;
-  const status = () => ({ live: live(), demo, lastPrice: lastOk, source: demo ? 'Offline simulation · captured market prices' : `Hyperliquid · ${dex}`, stale: !demo && !live() });
+  const status = () => ({ live: live(), demo, lastPrice: lastOk, source: demo ? 'Offline simulation · captured market prices' : `Hyperliquid · ${dex}`, stale: !demo && !live(), storage: serverless ? 'ephemeral' : 'file' });
   const configuredMint = process.env.VTR_MINT || process.env.DELTA_MINT || '';
   const get = (name) => {
     switch (name) {
       case 'config': return { token: 'VTR', name: 'Vortra', project: 'VORTRA', website: 'https://vortra.xyz', logo: process.env.NEXT_PUBLIC_VORTRA_LOGO || '/brand/vortra.png', tokenImage: '/brand/vortra.png', mint: /^0x[\da-f]{40}$/i.test(configuredMint) ? configuredMint : '', x: 'https://x.com/VortraFi', gh: '', chain: { name: 'Elysium', chainId: +(process.env.CHAIN_ID || 99901), rpc: process.env.RPC_URL || 'https://rpc.elysium.kinetiq.xyz', explorer: process.env.EXPLORER || 'https://elysium.kinetiq.xyz/explorer', currency: 'HYPE' }, seed: C.SEED_USDC, params: C, ...status() };
       case 'markets': return eng.markets();
       case 'pools': return eng.pools();
-      case 'vault': return eng.vaultView();
+      case 'vault': return { ...eng.vaultView(), ...status() };
       case 'positions': return { positions: eng.positions(), orders: eng.orders() };
       case 'stats': return { ...eng.stats(), ...status() };
       case 'feed': return eng.feed().slice(0, 40);

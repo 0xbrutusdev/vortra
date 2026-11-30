@@ -17,7 +17,7 @@ export default function VaultView() {
   <p className="note" style={{"marginTop":"12px"}}>{"Legs are sized by the one-hour average funding rate, five names at most, 35% each at most, and only names where shorts are being paid. 10% of the vault stays in USDC as margin. A deposit or withdrawal scales every leg and pays its own trading cost, so existing holders are not diluted."}</p></div>
 </div>
 <div className="stack">
- <div className="card"><div className="hd"><h3>{"Share price"}</h3><span className="cap" id="cc"></span></div><div className="chart"><canvas id="cv"></canvas></div></div>
+ <div className="card"><div className="hd"><h3>{"Share price"}</h3><span className="cap" id="cc"></span></div><div className="chart"><canvas id="cv" role="img" aria-label="Recorded vault share price history" aria-describedby="chart-note"></canvas></div><p className="vault-chart-note" id="chart-note" role="status">Loading recorded share prices.</p></div>
  <div className="card"><div className="hd"><h3>{"Legs"}</h3><span className="cap" id="lc"></span></div><div className="tw"><table><thead><tr><th>{"Market"}</th><th className="r">{"Weight"}</th><th className="r">{"Long stock"}</th><th className="r">{"Short perp"}</th><th className="r">{"Basis"}</th><th className="r">{"Funding now"}</th><th className="r">{"1h average"}</th></tr></thead><tbody id="legs"></tbody></table></div></div>
 </div>
 </div>
