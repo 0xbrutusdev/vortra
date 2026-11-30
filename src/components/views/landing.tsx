@@ -1,50 +1,30 @@
 import type { CSSProperties } from 'react';
 import { PageScripts } from '../page-scripts';
+import { HeroParticles } from '../hero-particles';
 
 // Original DELTA layout (5e4e96a), with VORTRA branding.
 export default function LandingView(){return <>
-<section id={"top"}><canvas id={"field"}></canvas><h1 className={"hero-h"}>{"Every stock token"}<br /><span className={"g"}>{"needs a perp"}</span><br />{"next door."}</h1><a className={"cue"} href={"#thesis"} aria-label={"scroll"}>{"↓"}</a></section>
+<section id={"top"}><HeroParticles/><h1 className={"hero-h"}>{"From stock tokens"}<br /><span className={"g"}>{"to a full derivatives book"}</span><br />{"on the perps."}</h1><a className={"cue"} href={"#thesis"} aria-label={"scroll"}>{"↓"}</a></section>
 
 <div className={"over"}>
 <section id={"thesis"}><div className={"wrap"}>
   <div className={"labels reveal"}><span>{"why"}</span><i></i><span>{"a stock token"}</span><i></i><span>{"needs"}</span><i></i><span>{"derivatives"}</span></div>
   <div className={"spread reveal"}><span className={"disp"}>{"Spot."}</span><span className={"disp"}>{"Perp."}</span><span className={"disp"}>{"One venue."}</span></div>
   <p className={"lead reveal"}>{"A tokenized stock on a chain with no derivatives can be bought, held and sold. That is all. Put it beside a perp market trading billions a day and it can be "}<b>{"hedged, levered, lent against its own funding and split into rates"}</b>{". Elysium is Hyperliquid's L2, so that market is one hop away. VORTRA is what gets built in the gap."}</p>
-  <div className={"frame ledger reveal"}><div className={"top"}><span className={"cap"}>{"● "}<span id={"lsym"}>{"TSLA"}</span>{" · same share, two places"}</span><span className={"yr"} id={"lpx"}>{"—"}</span></div>
-    <div className={"cols"}><div><div className={"cap"} style={{"marginBottom":"8px"} as CSSProperties}>{"held on a chain with no perps"}</div>
-      <div className={"lrow"}><span>{"hedge the price"}</span><span className={"open"}>{"sell it"}</span></div><div className={"lrow"}><span>{"earn on it"}</span><span className={"open"}>{"0.00%"}</span></div><div className={"lrow"}><span>{"provide liquidity"}</span><span className={"open"}>{"carry the full stock risk"}</span></div><div className={"lrow"}><span>{"leverage"}</span><span className={"open"}>{"none"}</span></div></div>
-    <div><div className={"cap"} style={{"marginBottom":"8px"} as CSSProperties}>{"held on elysium, through vortra"}</div>
-      <div className={"lrow"}><span>{"hedge the price"}</span><span className={"held"} id={"l1"}>{"—"}</span></div><div className={"lrow"}><span>{"earn on it"}</span><span className={"held"} id={"l2"}>{"—"}</span></div><div className={"lrow"}><span>{"provide liquidity"}</span><span className={"held"} id={"l3"}>{"—"}</span></div><div className={"lrow"}><span>{"leverage"}</span><span className={"held"} id={"l4"}>{"—"}</span></div></div></div>
-    <div style={{"display":"flex","justifyContent":"space-between","alignItems":"center","marginTop":"14px","gap":"12px","flexWrap":"wrap"} as CSSProperties}><span className={"cap"} id={"lnote"}>{"numbers from hyperliquid, refreshed every 3 seconds"}</span><button className={"pbtn"} id={"lnext"}>{"next stock →"}</button></div></div>
-</div></section>
-
-<section id={"live"}><div className={"wrap"}>
-  <div className={"labels reveal"}><span>{"the"}</span><i></i><span>{"book"}</span><i></i><span>{"right"}</span><i></i><span>{"now"}</span></div>
-  <div className={"spread reveal"}><span className={"disp"}>{"Marked to"}</span><span className={"disp"}>{"Hyperliquid."}</span></div>
-  <p className={"lead reveal"}>{"VORTRA reads the oracle price, the mark price and the hourly funding of Hyperliquid's equity perps every three seconds. "}<b>{"Every pool, hedge, vault leg, rate and position on this site is priced off those three numbers."}</b></p>
-  <div className={"stats reveal"}><div><span>{"equity markets"}</span><b id={"s_m"}>{"—"}</b></div><div><span>{"value on vortra"}</span><b className={"g"} id={"s_tvl"}>{"—"}</b></div><div><span>{"hedged on hyperliquid"}</span><b id={"s_h"}>{"—"}</b></div><div><span>{"volume"}</span><b id={"s_v"}>{"—"}</b></div><div><span>{"protocol fees"}</span><b id={"s_f"}>{"—"}</b></div></div>
-  <div className={"feed reveal"}><div className={"frame"}><div className={"tw"}><table><thead><tr><th>{"Market"}</th><th className={"r"}>{"Oracle"}</th><th className={"r"}>{"Perp mark"}</th><th className={"r"}>{"Basis"}</th><th className={"r"}>{"Funding APR"}</th><th className={"r"}>{"HL open interest"}</th></tr></thead><tbody id={"board"}></tbody></table></div></div><div className={"frame"} id={"acts"} style={{"overflow":"hidden"} as CSSProperties}></div></div>
 </div></section>
 
 <section id={"products"}><div className={"wrap"}>
   <div className={"labels reveal"}><span>{"what"}</span><i></i><span>{"the gap"}</span><i></i><span>{"is"}</span><i></i><span>{"filled with"}</span></div>
-  <div className={"mark reveal"}><span id={"bigmark"}></span><h2>{"Four things a stock token can do once "}<b>{"a deep perp market"}</b>{" sits beside it, each one "}<b>{"live on this site"}</b>{":"}</h2></div>
+  <div className={"mark reveal"}><span id={"bigmark"}></span><h2>{"Four things a stock token can do once "}<b>{"a deep perp market"}</b>{" sits beside it, each one "}<b>{"available in the app"}</b>{":"}</h2></div>
   <div className={"cards"}>
-    <div className={"dc frame"}><span className={"cap"}>{"01 · hooks"}</span><div><h4>{"Pools that hedge themselves"}</h4><p>{"A hook on each stock/USDC pool sets the swap fee from the perp basis, then shorts the pool's stock on Hyperliquid after every trade. LPs keep fees and funding."}</p></div><div className={"rep"}><b id={"r1"}>{"—"}</b><a href={"/hooks"}>{"open pools ↗"}</a></div></div>
-    <div className={"dc frame"}><span className={"cap"}>{"02 · vault"}</span><div><h4>{"The basis trade in one share"}</h4><p>{"Long the stock, short the perp, collect what shorts are paid. Rebalanced hourly to the five highest-paying names. Deposits priced at net asset value."}</p></div><div className={"rep"}><b id={"r2"}>{"—"}</b><a href={"/vault"}>{"open vault ↗"}</a></div></div>
-    <div className={"dc frame"}><span className={"cap"}>{"03 · rates, spot"}</span><div><h4>{"fTokens"}</h4><p>{"A token that holds one market's funding stream. Starts at $1.00 and compounds at whatever the perp pays, hour by hour. Mint and redeem at the index."}</p></div><div className={"rep"}><b id={"r3"}>{"—"}</b><a href={"/rates"}>{"mint ↗"}</a></div></div>
-    <div className={"dc frame"}><span className={"cap"}>{"03 · rates, swaps"}</span><div><h4>{"Fixed for floating"}</h4><p>{"Lock a funding rate for 30 days. Pay fixed to be long the rate, receive fixed to be short it. Settles against Hyperliquid's realised funding."}</p></div><div className={"rep"}><b id={"r4"}>{"—"}</b><a href={"/rates"}>{"trade rates ↗"}</a></div></div>
-    <div className={"dc frame"}><span className={"cap"}>{"03 · rates, options"}</span><div><h4>{"Caps and floors"}</h4><p>{"An option on funding itself. Pay a premium once; a cap pays if the 7-day average runs above your strike, a floor if it runs below. The premium is the most you can lose."}</p></div><div className={"rep"}><b id={"r6"}>{"—"}</b><a href={"/rates"}>{"buy an option ↗"}</a></div></div>
-    <div className={"dc frame"}><span className={"cap"}>{"04 · positions"}</span><div><h4>{"Perps you can hand over"}</h4><p>{"A leveraged position minted as shares. Send it, sell a slice of it at any price, or redeem it for its equity. Funding and liquidation follow the token."}</p></div><div className={"rep"}><b id={"r5"}>{"—"}</b><a href={"/positions"}>{"mint ↗"}</a></div></div>
-    <div className={"dc frame"}><span className={"cap"}>{"open"}</span><div><h4>{"Read it yourself"}</h4><p>{"Every number above comes from a public JSON API with open CORS. Markets, pools, vault legs, funding indices and the order board, refreshed every three seconds."}</p></div><div className={"rep"}><b>{"/api/markets"}</b><a href={"/docs"}>{"docs ↗"}</a></div></div>
+    <div className={"dc frame"}><span className={"cap"}>{"01 · hooks"}</span><div><h4>{"Pools that hedge themselves"}</h4><p>{"A hook on each stock/USDC pool sets the swap fee from the perp basis, then shorts the pool's stock on Hyperliquid after every trade. LPs keep fees and funding."}</p></div><div className={"rep"}><b>{"Basis-aware fees"}</b><a href={"/hooks"}>{"open pools ↗"}</a></div></div>
+    <div className={"dc frame"}><span className={"cap"}>{"02 · vault"}</span><div><h4>{"The basis trade in one share"}</h4><p>{"Long the stock, short the perp, collect what shorts are paid. Rebalanced hourly to the five highest-paying names. Deposits priced at net asset value."}</p></div><div className={"rep"}><b>{"Long stock / short perp"}</b><a href={"/vault"}>{"open vault ↗"}</a></div></div>
+    <div className={"dc frame"}><span className={"cap"}>{"03 · rates, spot"}</span><div><h4>{"fTokens"}</h4><p>{"A token that holds one market's funding stream. Starts at $1.00 and compounds at whatever the perp pays, hour by hour. Mint and redeem at the index."}</p></div><div className={"rep"}><b>{"Hourly funding index"}</b><a href={"/rates"}>{"mint ↗"}</a></div></div>
+    <div className={"dc frame"}><span className={"cap"}>{"03 · rates, swaps"}</span><div><h4>{"Fixed for floating"}</h4><p>{"Lock a funding rate for 30 days. Pay fixed to be long the rate, receive fixed to be short it. Settles against Hyperliquid's realised funding."}</p></div><div className={"rep"}><b>{"30-day term"}</b><a href={"/rates"}>{"trade rates ↗"}</a></div></div>
+    <div className={"dc frame"}><span className={"cap"}>{"03 · rates, options"}</span><div><h4>{"Caps and floors"}</h4><p>{"An option on funding itself. Pay a premium once; a cap pays if the 7-day average runs above your strike, a floor if it runs below. The premium is the most you can lose."}</p></div><div className={"rep"}><b>{"7-day term"}</b><a href={"/rates"}>{"buy an option ↗"}</a></div></div>
+    <div className={"dc frame"}><span className={"cap"}>{"04 · positions"}</span><div><h4>{"Perps you can hand over"}</h4><p>{"A leveraged position minted as shares. Send it, sell a slice of it at any price, or redeem it for its equity. Funding and liquidation follow the token."}</p></div><div className={"rep"}><b>{"Transferable shares"}</b><a href={"/positions"}>{"mint ↗"}</a></div></div>
+    <div className={"dc frame"}><span className={"cap"}>{"open"}</span><div><h4>{"Read it yourself"}</h4><p>{"Explore the public JSON API behind the app. Markets, pools, vault legs, funding indices and the order board, refreshed every three seconds."}</p></div><div className={"rep"}><b>{"/api/markets"}</b><a href={"/docs"}>{"docs ↗"}</a></div></div>
   </div>
-</div></section>
-
-<section id={"funding"}><div className={"sheet"}>
-  <div className={"labels reveal"}><span>{"what"}</span><i></i><span>{"shorts"}</span><i></i><span>{"are paid"}</span></div>
-  <h2 className={"disp reveal"} style={{"textAlign":"center"} as CSSProperties}>{"Funding is the yield."}</h2>
-  <p className={"lead reveal"}>{"When more traders want to be long a stock perp than short it, longs pay shorts every hour. Whoever holds the stock and shorts the perp collects that without taking the price. These are the live annualised rates the hook hedges, the vault and the fTokens are earning."}</p>
-  <div className={"bars reveal"} id={"bars"}></div>
 </div></section>
 
 <section id={"compare"}><div className={"wrap"}>
@@ -84,13 +64,13 @@ export default function LandingView(){return <>
     <div className={"reveal"}><h5>{"How do caps and floors work?"}</h5><p>{"They are options on the funding rate with a 7-day term. You choose a notional and a strike, and pay a premium once. A cap pays notional times the amount by which the funding actually paid exceeds the strike, for the time elapsed. A floor pays when funding comes in under the strike. You can exercise at any time for what has built up, and it settles by itself on day 7. The premium comes from the normal model on the 7-day average rate, with volatility measured from the last day of funding, plus a 10% spread. It is the most you can lose."}</p></div>
     <div className={"reveal"}><h5>{"What happens to a position token at liquidation?"}</h5><p>{"A position is liquidated when its equity falls to the maintenance margin, which is half the initial margin at the market's maximum leverage. A fee of 0.5% of notional is taken, open listings are cancelled, and whatever equity is left is paid to every holder in proportion to their shares."}</p></div>
     <div className={"reveal"}><h5>{"Where do my funds sit?"}</h5><p>{"In your wallet. VORTRA does not take deposits: connecting reads your address, nothing is transferred and no approval is requested. Each address opens with 10,000 USDC on the VORTRA ledger, and every swap, hedge, funding payment and fee is booked on that ledger at Hyperliquid's live prices."}</p></div>
-    <div className={"reveal"}><h5>{"What is $VTR?"}</h5><p>{"The protocol's token on Elysium. Its contract address appears at the bottom of this page when it launches. Protocol fees are counted live in the figures above: one tenth of hook swap fees, plus mint, swap, trading and listing fees."}</p></div>
+    <div className={"reveal"}><h5>{"What is $VTR?"}</h5><p>{"The protocol's token on Elysium. Its contract address appears at the bottom of this page when it launches. Protocol fees are counted in the app: one tenth of hook swap fees, plus mint, swap, trading and listing fees."}</p></div>
   </div>
 </div></section>
 
 <section className={"follow"}><canvas id={"rays"}></canvas><div className={"wrap"}>
   <div className={"side"}><div className={"cap"} style={{"marginBottom":"8px"} as CSSProperties}>{"follow"}</div><span id={"soc"}></span><p>{"Derivatives for tokenized equities"}</p></div>
-  <div style={{"textAlign":"center"} as CSSProperties}><div className={"cap"} style={{"marginBottom":"14px"} as CSSProperties}>{"● "}<span id={"fH"}>{"…"}</span>{" markets live from hyperliquid"}</div><h2>{"Put the perp next door"}</h2><div className={"rowc"} style={{"marginTop":"26px"} as CSSProperties}><a className={"pbtn"} href={"/hooks"}>{"open the app ↗"}</a><div className={"ca"} id={"ca"}></div></div></div>
+  <div style={{"textAlign":"center"} as CSSProperties}><div className={"cap"} style={{"marginBottom":"14px"} as CSSProperties}>{"Derivatives for Elysium Chain"}</div><h2>{"Put the perp next door"}</h2><div className={"rowc"} style={{"marginTop":"26px"} as CSSProperties}><a className={"pbtn"} href={"/app"}>{"open the app ↗"}</a><div className={"ca"} id={"ca"}></div></div></div>
   <div className={"side"} style={{"textAlign":"right"} as CSSProperties}><div className={"cap"} style={{"marginBottom":"8px"} as CSSProperties}>{"built for"}</div><p>{"Elysium · chain 99901. Prices, marks and funding from Hyperliquid."}</p></div>
 </div></section>
 </div>
