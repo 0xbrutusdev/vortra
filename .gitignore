@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+data/
+.env*
+!.env.example
+*.tsbuildinfo
+upstream/
+reference/
+reference.html
+next-env.d.ts

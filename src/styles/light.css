@@ -1,0 +1,19 @@
+/* VORTRA: forest green, architectural surfaces, quiet financial interfaces. */
+:root{color-scheme:light;--void:#f5f7f6;--carbon:#fff;--graphite:#edf3ef;--iron:#c1d2c9;--steel:#5e7169;--fog:#566d64;--ice:#19392e;--head:#102a24;--silver:#a5c9b8;--chrome:#246b59;--gun:#79d6bc;--line:#dee7e3;--line2:#bfcec7;--ok:#207754;--bad:#bc4956}
+body{font-size:16px}::selection{background:#153b34;color:white}header.nav{background:#ffffffed;border-color:var(--line);box-shadow:0 4px 24px #153b3405}.g{background:linear-gradient(125deg,#153b34,#246b59 72%,#398670);-webkit-background-clip:text;background-clip:text;color:transparent}.btn.pri{background:#153b34;color:white;border-color:#153b34}.btn.pri:hover{background:#246b59;box-shadow:none}.btn:hover,.pbtn:hover{background:#153b34;color:white;border-color:#153b34}.card,.frame{border-radius:8px;border-color:var(--line);box-shadow:0 4px 20px #153b3403}.card:before,.card:after,.frame:before,.frame:after{display:none}.k,.lbl,.cap,.kick{font-size:11px;letter-spacing:.12em}.pn .note{line-height:1.8}.kpis .s{font-size:12px}.kpis .v{color:#153b34}.q{font-size:12px;padding:12px 0}.q span:last-child{overflow-wrap:anywhere}.hero h1{font-size:clamp(38px,5vw,64px);line-height:1.05}.hero p{font-size:16px;line-height:1.75}.hero .kick{color:#246b59}th{background:#f5f7f6;font-size:11px;letter-spacing:.06em}td{font-size:12px}tr.sel td{background:#edf5f0}tr.pick:hover td{background:#f1f6f3}.tw{border-radius:0 0 8px 8px}input,select,textarea{background:#f8faf9;border-color:#c8d7cf;font-size:14px}input:focus,select:focus,textarea:focus{border-color:#246b59;box-shadow:0 0 0 3px #79d6bc24}input[type=range]{accent-color:#246b59!important}.tabs{background:#f5f7f6;border-color:var(--line)}.tabs button{font-size:11px;letter-spacing:.06em}.tabs button.on{background:#153b34;color:white}.hd h3{font-size:18px}.log{font-size:12px}.dot{box-shadow:none;animation:none}.dot.offline{background:#8c7d54}.source-notice{background:#ffffffed;font-size:10px}.dlg{background:#102a2459;backdrop-filter:blur(4px)}.dlg .card{border-radius:12px;box-shadow:0 24px 80px #102a2426}.toast{background:#153b34;color:white;border-color:#246b59}.tag{border-color:#c8d7cf}.logo{color:#153b34}.logo span{letter-spacing:.16em}.foot p{color:#5e7169}.foot{border-color:var(--line)}[hidden]{display:none!important}:focus-visible{outline:2px solid #246b59;outline-offset:4px}
+.logo img,.v-wordmark img{object-fit:contain;mix-blend-mode:multiply}
+.v-core-fallback{mix-blend-mode:multiply}
+.page-load-state{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 18px;margin:24px 0 0;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:14px;line-height:1.6;color:#566d64}
+.page-load-state.has-error{border-color:#d9c8aa;background:#fcfaf5;color:#72552b}
+.page-load-state button{flex:none;min-height:38px;font-size:13px}
+.btn:disabled{opacity:.6}
+@media(max-width:980px){.hero p{font-size:16px}.q{gap:12px}.kpis .v{font-size:25px}}
+
+/* Match the app wordmark to the landing page's official artwork and type. */
+.logo .logo-icon{position:relative;display:inline-block;flex-shrink:0;width:30px;height:30px;overflow:hidden;letter-spacing:0}
+.logo .logo-icon img{display:block;width:100%;height:100%;object-fit:contain}
+.logo .logo-icon.is-official img{position:absolute;max-width:none;width:150%;height:150%;left:-25%;top:-25%}
+header.nav .logo{font-size:20px;font-weight:700;font-stretch:normal;gap:8px;flex-shrink:0}
+header.nav .logo>span:last-child{letter-spacing:.09em}
+header.nav .logo .logo-icon{width:38px;height:38px}
+@media(max-width:640px){header.nav .logo{font-size:18px;gap:6px}header.nav .logo .logo-icon{width:30px;height:30px}}
