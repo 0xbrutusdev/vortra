@@ -64,10 +64,10 @@
 
 .v-contract-wrap{max-width:540px;margin-top:22px}
 .v-contract-field{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px 0 14px;border:1px solid #cbd9d0;border-radius:6px;background:#fafcfb}
-.v-contract-field>label{font:500 11px var(--mono);letter-spacing:.06em;color:#687b75;flex-shrink:0}
+.v-contract-field>label{display:flex;align-items:center;min-height:22px;padding-right:12px;border-right:1px solid #cbd9d0;font:500 11px var(--mono);letter-spacing:.06em;color:#687b75;flex-shrink:0}
 .v-contract-field>input{flex:1;min-width:0;width:100%;padding:0!important;height:44px;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;font:400 12px var(--mono);color:#153b34;text-overflow:ellipsis}
-.v-contract-field:focus-within{outline:2px solid #79b49b;outline-offset:2px}
+.v-contract-field>input:focus{outline:none;caret-color:transparent}
 .v-contract-field>button{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border:0;border-radius:4px;background:transparent;color:#246b59;cursor:pointer}
-.v-contract-field>button svg{width:17px;height:17px}.v-contract-field>button:hover:enabled{background:#eaf1ec}.v-contract-field>button:disabled{opacity:.4;cursor:default}
+.v-contract-field>button svg{width:17px;height:17px}.v-contract-field>button:disabled{opacity:.4;cursor:default}
 .v-contract-error{font-size:12px;color:#72552b;margin-top:7px;line-height:1.6}
 .v-contract-wrap+.v-metrics{margin-top:24px}
