@@ -46,6 +46,54 @@ function createEngine(db, opt = {}) {
   const say = (kind, sym, text, usd) => { db.feed.unshift({ t: clock(), kind, sym, text, usd: usd || 0 }); if (db.feed.length > 80) db.feed.length = 80; };
   const add = (o, k, v) => { o[k] = (o[k] || 0) + v; if (Math.abs(o[k]) < 1e-12) delete o[k]; };
 
+  // Read-only preflight shared by the UI and the authoritative write path.
+  // Do not call W here: rejected trades must not create even a wallet record.
+  function checkBalance(action, d) {
+    const wallet = lc(d.wallet), w = db.wallets[wallet];
+    const availableUsdc = w ? w.usdc : C.SEED_USDC;
+    let required = 0, available = availableUsdc, asset = 'USDC';
+    const m = M(d.sym);
+    const redemption = have => (have > 0 ? have : 1) * clamp(0, 1, pos(d.pct) / 100);
+    switch (action) {
+      case 'swap':
+        required = pos(d.amount);
+        if (d.side !== 'buy') { available = w?.stock[d.sym] || 0; asset = d.sym; }
+        break;
+      case 'lp/add': case 'vault/deposit': case 'ftoken/buy': required = pos(d.usdc); break;
+      case 'rateswap/open': {
+        const n = pos(d.notional);
+        required = Math.max(pos(d.margin), n * C.SWAP_MIN_MARGIN) + n * C.SWAP_FEE;
+        break;
+      }
+      case 'option/buy':
+        if (m && pos(d.notional) && Number.isFinite(+d.strike) && Math.abs(+d.strike) <= 1000)
+          required = optQuote(m, d.kind === 'floor' ? 'floor' : 'cap', +d.strike / 100, pos(d.notional));
+        break;
+      case 'pos/open':
+        if (m) { const size = pos(d.sizeUsd); required = size / clamp(1, m.maxLev || 10, +d.lev || 1) + size * C.POS_FEE; }
+        break;
+      case 'pos/buy': {
+        const o = db.orders.find(o => o.id === d.id);
+        if (o && o.seller !== wallet) required = o.shares * o.px;
+        break;
+      }
+      case 'lp/remove': available = db.pools[d.sym]?.lp[wallet] || 0; asset = `${d.sym} liquidity shares`; required = redemption(available); break;
+      case 'vault/withdraw': available = V.holders[wallet] || 0; asset = 'vault shares'; required = redemption(available); break;
+      case 'ftoken/sell': available = w?.f[d.sym] || 0; asset = `f${d.sym}`; required = redemption(available); break;
+      case 'pos/transfer': case 'pos/list': case 'pos/redeem': {
+        const p = posGet(d.id);
+        if (!p) break;
+        available = p.holders[wallet] || 0; asset = p.ticker + ' shares';
+        required = action === 'pos/redeem' ? redemption(available) : pos(d.shares);
+        break;
+      }
+    }
+    if (required > 0 && (!Number.isFinite(required) || !Number.isFinite(available) || available < required)) {
+      return { error: `Insufficient balance: ${asset}.`, code: 'INSUFFICIENT_BALANCE', asset, required, available };
+    }
+    return { ok: true };
+  }
+
   // ---------------------------------------------------------------- markets
   // One row per stock from Hyperliquid: oracle (spot), mark (perp), hourly funding. Funding accrues between marks
   // at the previous rate; perp legs held by pools and the vault are marked to market in the same step.
@@ -312,7 +360,7 @@ function createEngine(db, opt = {}) {
   const orders = () => db.orders.map((o) => { const p = posGet(o.pos), v = posView(p); return { ...o, ticker: p.ticker, sym: p.sym, side: p.side, value: v.price, lev: v.lev, discount: v.price > 0 ? o.px / v.price - 1 : 0 }; });
 
   return { C, mark, tick, markets, account, stats, hookFee, swap, addLiquidity, removeLiquidity, pools: () => Object.values(db.pools).map(poolView), poolNav,
-    vaultDeposit, vaultWithdraw, vaultRebalance, vaultView, vaultNav, fBuy, fSell, swapOpen, swapClose, swapValue, swapQuote, twap,
+    checkBalance, vaultDeposit, vaultWithdraw, vaultRebalance, vaultView, vaultNav, fBuy, fSell, swapOpen, swapClose, swapValue, swapQuote, twap,
     optBuy, optClose, optQuote, optValue, optVol,
     posOpen, posRedeem, posTransfer, posList, posCancel, posBuy, posValue, positions: () => db.pos.filter((p) => p.shares > 1e-9).map(posView), orders, feed: () => db.feed, W, M };
 }
