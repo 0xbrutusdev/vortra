@@ -121,7 +121,15 @@ function createRuntime() {
       'pos/cancel': () => eng.posCancel(d.wallet, d.id),
       'pos/buy': () => eng.posBuy(d.wallet, d.id),
     };
-    if (!actions[name]) return null;
+    if (name === 'trade/check') {
+      if (d.action === 'account' || !Object.hasOwn(actions, d.action)) return { error: 'Unknown trading action.' };
+      return eng.checkBalance(d.action, d);
+    }
+    if (!Object.hasOwn(actions, name)) return null;
+    if (name !== 'account') {
+      const balance = eng.checkBalance(name, d);
+      if (balance.error) return balance;
+    }
     const before = structuredClone(db);
     try {
       const result = actions[name]();

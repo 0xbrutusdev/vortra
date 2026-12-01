@@ -32,6 +32,53 @@ test('a committed trade survives runtime recreation', () => run(`
   })().catch(e => {console.error(e);process.exitCode=1});
 `));
 
+test('all rejected trading actions leave persisted records and public views unchanged', () => run(`
+  (async () => {
+    const assert = require('node:assert/strict'), fs = require('node:fs');
+    const now = Date.now(); Date.now = () => now;
+    const wallet = '0x'+'a'.repeat(40), seller = '0x'+'b'.repeat(40);
+    fs.writeFileSync(process.env.DATA_PATH, JSON.stringify({wallets:{[wallet]:{usdc:0,stock:{},f:{},since:Date.now()}}}));
+    const runtime = require('./src/lib/runtime.cjs');
+    await runtime.refresh();
+    const position = runtime.post('pos/open', {wallet:seller,sym:'TSLA',side:'long',sizeUsd:100,lev:5}).position;
+    const order = runtime.post('pos/list', {wallet:seller,id:position.id,shares:1,px:1}).order;
+    const cases = [
+      ['swap',{sym:'TSLA',side:'buy',amount:1}], ['swap',{sym:'TSLA',side:'sell',amount:1}],
+      ['lp/add',{sym:'TSLA',usdc:1}], ['lp/remove',{sym:'TSLA',pct:100}],
+      ['vault/deposit',{usdc:1}], ['vault/withdraw',{pct:100}],
+      ['ftoken/buy',{sym:'TSLA',usdc:1}], ['ftoken/sell',{sym:'TSLA',pct:100}],
+      ['rateswap/open',{sym:'TSLA',side:'receive',notional:1000}],
+      ['rateswap/open',{sym:'TSLA',side:'pay',notional:1000}],
+      ['rateswap/close',{id:'missing'}],
+      ['option/buy',{sym:'TSLA',kind:'cap',notional:1000,strike:0}],
+      ['option/buy',{sym:'TSLA',kind:'floor',notional:1000,strike:100}],
+      ['option/close',{id:'missing'}],
+      ['pos/open',{sym:'TSLA',side:'long',sizeUsd:100,lev:5}],
+      ['pos/open',{sym:'TSLA',side:'short',sizeUsd:100,lev:5}],
+      ['pos/redeem',{id:position.id,pct:100}],
+      ['pos/transfer',{id:position.id,to:seller,shares:1}],
+      ['pos/list',{id:position.id,shares:1,px:1}],
+      ['pos/cancel',{id:order.id}], ['pos/buy',{id:order.id}],
+    ];
+    const view = () => JSON.stringify(['stats','positions','pools','vault','feed'].map(k => runtime.get(k)));
+    const before = fs.readFileSync(process.env.DATA_PATH,'utf8'), publicBefore = view();
+    for (const [action,args] of cases) {
+      const d = {wallet,...args};
+      const checked = runtime.post('trade/check',{...d,action});
+      if (!['rateswap/close','option/close','pos/cancel'].includes(action)) assert.equal(checked.code,'INSUFFICIENT_BALANCE',action);
+      assert.equal(fs.readFileSync(process.env.DATA_PATH,'utf8'),before,'Preflight persisted records: '+action);
+      assert.ok(runtime.post(action,d).error,action);
+      assert.equal(fs.readFileSync(process.env.DATA_PATH,'utf8'),before,'Rejected trade persisted records: '+action);
+      assert.equal(view(),publicBefore,'Rejected trade mutated state: '+action);
+    }
+    const freshWallet='0x'+'c'.repeat(40);
+    assert.equal(runtime.post('vault/deposit',{wallet:freshWallet,usdc:10001}).code,'INSUFFICIENT_BALANCE');
+    assert.equal(fs.readFileSync(process.env.DATA_PATH,'utf8'),before,'Rejected trade created a new wallet');
+    assert.equal(runtime.post('trade/check',{wallet,action:'account'}).error,'Unknown trading action.');
+    assert.equal(runtime.post('trade/check',{wallet,action:'toString'}).error,'Unknown trading action.');
+  })().catch(e => {console.error(e);process.exitCode=1});
+`));
+
 test('Vercel preview persists fresh quotes in temporary storage and accumulates real vault history', () => run(`
   (async () => {
     const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
