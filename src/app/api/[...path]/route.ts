@@ -44,7 +44,7 @@ export async function POST(request: Request, context: Context) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Expected a JSON object.' }, 400);
     const name = (await context.params).path.join('/');
     // Balance preflight is read-only, including market history persistence.
-    if (name !== 'trade/check') await ledger.refresh();
+    if (name !== 'trade/check' && !(name === 'account' && body.checkTrade !== undefined)) await ledger.refresh();
     const result = ledger.post(name, body);
     if (!result) return json({ error: 'Not found' }, 404);
     return json(result, result.error ? 400 : 200);

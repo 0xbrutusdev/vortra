@@ -14,14 +14,14 @@ function fixture(){
     return {ok:true,json:async()=>url==='/api/account'?{wallet:'0x'+'a'.repeat(40),usdc:10000}:url==='/api/stats'?{live:true}:{}};
   }});
   vm.runInContext(fs.readFileSync('public/scripts/common.js','utf8'),context);
-  return {context,requests,intervals,elements};
+  return {context,requests,intervals,elements,wallet};
 }
 
 test('public pages open the app without requesting an existing wallet account',async()=>{
   for(const path of ['/','/docs']){
     const f=fixture();
     const html=f.context.headerMarkup(path);
-    assert.match(html,/href="\/app">Open App/);
+    assert.match(html,/href="\/hooks">Open App/);
     assert.doesNotMatch(html,/id="wbtn"|id="navh"|class="pill"|GitHub/);
     assert.match(html,/href="\/#roadmap"/);
     assert.doesNotMatch(html,/href="\/vault"/);
@@ -34,7 +34,7 @@ test('public pages open the app without requesting an existing wallet account',a
 });
 
 test('every application route exposes wallet connection and product navigation',async()=>{
-  for(const path of ['/app','/hooks','/vault','/rates','/positions']){
+  for(const path of ['/hooks','/vault','/rates','/positions']){
     const f=fixture();
     const html=f.context.headerMarkup(path);
     assert.match(html,/id="wbtn"/);
@@ -45,7 +45,10 @@ test('every application route exposes wallet connection and product navigation',
     f.context.chrome(path);
     await new Promise(setImmediate);
     assert.ok(f.requests.some(r=>r.url==='/api/account'&&r.method==='POST'));
-    assert.equal(f.intervals.length,2);
-    assert.ok(f.elements.some(el=>el.className==='source-notice'));
+    assert.equal(f.intervals.length,1);
+    assert.ok(!f.elements.some(el=>el.className==='source-notice'));
+    assert.doesNotMatch(f.wallet.innerHTML,/wallet-balance|\$|10,000/);
+    assert.match(f.wallet.innerHTML,/0xaaaa/);
+    assert.ok(!f.requests.some(r=>r.url==='/api/stats'));
   }
 });

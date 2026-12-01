@@ -11,7 +11,7 @@ VORTRA is a derivatives platform for tokenized equities on Elysium, with market 
 - **Funding Rates** — Funding tokens, fixed-rate swaps, caps, and floors.
 - **Position Tokens** — Tokenized perpetual positions to trade, transfer, and redeem.
 
-The app currently uses a simulation ledger with virtual USDC. Connecting a wallet does not transfer funds.
+The app currently uses a simulation ledger. Accounts start at 0 USDC; connecting a wallet does not credit or transfer funds. Trading requires sufficient ledger funds or asset holdings.
 
 ## Getting started
 

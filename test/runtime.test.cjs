@@ -1,13 +1,15 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const { mkdtempSync, rmSync } = require('node:fs');
+const { mkdtempSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
 
 function run(code, options = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'delta-test-'));
   try {
+    // Fund fixtures explicitly; the application never grants starter funds.
+    writeFileSync(path.join(dir, 'ledger.json'), JSON.stringify({walletFundingVersion:1,wallets:Object.fromEntries(['a','b'].map(c => ['0x'+c.repeat(40),{usdc:10000,stock:{},f:{},since:Date.now()}]))}));
     const r = spawnSync(process.execPath, ['-e', code], {
       cwd: path.join(__dirname, '..'), encoding: 'utf8',
       env: { ...process.env, DEMO_MODE: 'true', DATA_PATH: path.join(dir, 'ledger.json'), ...options },
@@ -25,7 +27,7 @@ test('a committed trade survives runtime recreation', () => run(`
     const trade = runtime.post('swap', { wallet, sym:'TSLA', side:'buy', amount:100 });
     assert.ok(trade.out > 0);
     delete require.cache[require.resolve('./src/lib/runtime.cjs')];
-    delete globalThis[Symbol.for('vortra.next.runtime.v1')];
+    delete globalThis[Symbol.for('vortra.next.runtime.v2')];
     const restored = require('./src/lib/runtime.cjs');
     assert.equal(restored.post('account', { wallet }).usdc, trade.account.usdc);
     assert.equal(restored.post('account', { wallet }).stocks[0].qty, trade.out);
@@ -37,7 +39,7 @@ test('all rejected trading actions leave persisted records and public views unch
     const assert = require('node:assert/strict'), fs = require('node:fs');
     const now = Date.now(); Date.now = () => now;
     const wallet = '0x'+'a'.repeat(40), seller = '0x'+'b'.repeat(40);
-    fs.writeFileSync(process.env.DATA_PATH, JSON.stringify({wallets:{[wallet]:{usdc:0,stock:{},f:{},since:Date.now()}}}));
+    fs.writeFileSync(process.env.DATA_PATH, JSON.stringify({walletFundingVersion:1,wallets:{[wallet]:{usdc:0,stock:{},f:{},since:Date.now()},[seller]:{usdc:10000,stock:{},f:{},since:Date.now()}}}));
     const runtime = require('./src/lib/runtime.cjs');
     await runtime.refresh();
     const position = runtime.post('pos/open', {wallet:seller,sym:'TSLA',side:'long',sizeUsd:100,lev:5}).position;
@@ -66,6 +68,7 @@ test('all rejected trading actions leave persisted records and public views unch
       const d = {wallet,...args};
       const checked = runtime.post('trade/check',{...d,action});
       if (!['rateswap/close','option/close','pos/cancel'].includes(action)) assert.equal(checked.code,'INSUFFICIENT_BALANCE',action);
+      assert.deepEqual(runtime.post('account',{...d,checkTrade:action}),checked,'Account preflight must use the same balance checks');
       assert.equal(fs.readFileSync(process.env.DATA_PATH,'utf8'),before,'Preflight persisted records: '+action);
       assert.ok(runtime.post(action,d).error,action);
       assert.equal(fs.readFileSync(process.env.DATA_PATH,'utf8'),before,'Rejected trade persisted records: '+action);
@@ -149,6 +152,6 @@ test('concurrent refreshes coalesce; stale live prices reject writes', () => run
     await runtime.refresh();
     assert.equal(runtime.get('stats').live,false);
     assert.match(runtime.post('swap',{wallet,sym:'TSLA',side:'buy',amount:100}).error,/stale/);
-    assert.equal(runtime.post('account',{wallet}).usdc,10000);
+    assert.equal(runtime.post('account',{wallet}).usdc,0);
   })().catch(e => {console.error(e);process.exitCode=1});
 `, { DEMO_MODE: 'false' }));

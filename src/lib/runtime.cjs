@@ -6,7 +6,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { createEngine, STOCKS, C, isWallet } = require('./engine.cjs');
 const snapshot = require('./market-snapshot.json');
-const KEY = Symbol.for('vortra.next.runtime.v1');
+const KEY = Symbol.for('vortra.next.runtime.v2');
 
 function createRuntime() {
   const demo = process.env.DEMO_MODE === 'true';
@@ -100,7 +100,7 @@ function createRuntime() {
   const post = (name, d) => {
     if (!isWallet(d.wallet)) return { error: 'Connect a valid wallet address first.' };
     // Reading an account does not spend funds, and works during feed outages.
-    if (name !== 'account' && !demo && !live()) return { error: 'Market feed is stale. Trading is paused until fresh Hyperliquid prices arrive.' };
+    if ((name !== 'account' || d.checkTrade !== undefined) && !demo && !live()) return { error: 'Market feed is stale. Trading is paused until fresh Hyperliquid prices arrive.' };
     const actions = {
       account: () => eng.account(d.wallet),
       swap: () => eng.swap(d.wallet, d.sym, d.side, d.amount),
@@ -121,9 +121,10 @@ function createRuntime() {
       'pos/cancel': () => eng.posCancel(d.wallet, d.id),
       'pos/buy': () => eng.posBuy(d.wallet, d.id),
     };
-    if (name === 'trade/check') {
-      if (d.action === 'account' || !Object.hasOwn(actions, d.action)) return { error: 'Unknown trading action.' };
-      return eng.checkBalance(d.action, d);
+    if (name === 'trade/check' || (name === 'account' && d.checkTrade !== undefined)) {
+      const action = name === 'trade/check' ? d.action : d.checkTrade;
+      if (action === 'account' || !Object.hasOwn(actions, action)) return { error: 'Unknown trading action.' };
+      return eng.checkBalance(action, d);
     }
     if (!Object.hasOwn(actions, name)) return null;
     if (name !== 'account') {

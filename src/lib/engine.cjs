@@ -8,7 +8,7 @@
 
 const STOCKS = ['TSLA', 'NVDA', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'HOOD', 'COIN', 'PLTR', 'AMD', 'MU', 'INTC', 'MSTR', 'CRCL', 'NFLX'];
 const C = {
-  SEED_USDC: 10000,          // ledger balance every new wallet starts with
+  SEED_USDC: 0,              // connecting a wallet never credits trading funds
   POOL_SEED: 200000,         // protocol-owned liquidity per pool (USDC value)
   VAULT_SEED: 100000,        // protocol-owned vault shares
   BASE_FEE: 0.0005,          // hook base swap fee (5 bps)
@@ -39,6 +39,12 @@ function createEngine(db, opt = {}) {
   db.fsupply = db.fsupply || {}; db.swaps = db.swaps || []; db.opts = db.opts || []; db.pos = db.pos || []; db.orders = db.orders || [];
   db.feed = db.feed || []; db.fees = db.fees || 0; db.house = db.house || 0; db.volume = db.volume || 0; db.seq = db.seq || 0;
   db.genesis = db.genesis || clock();
+
+  // Retire the legacy starter cash once. Keep existing holdings and history.
+  if (!db.walletFundingVersion) {
+    for (const w of Object.values(db.wallets)) w.usdc = Math.max(0, w.usdc - 10000);
+    db.walletFundingVersion = 1;
+  }
 
   const id = (p) => p + (++db.seq).toString(36).padStart(4, '0');
   const W = (a) => { a = lc(a); return db.wallets[a] || (db.wallets[a] = { usdc: C.SEED_USDC, stock: {}, f: {}, since: clock() }); };
@@ -89,7 +95,8 @@ function createEngine(db, opt = {}) {
       }
     }
     if (required > 0 && (!Number.isFinite(required) || !Number.isFinite(available) || available < required)) {
-      return { error: `Insufficient balance: ${asset}.`, code: 'INSUFFICIENT_BALANCE', asset, required, available };
+      const label = /liquidity/.test(asset) ? 'liquidity shares' : /vault/.test(asset) ? 'vault shares' : /shares/.test(asset) ? 'position shares' : `${asset} balance`;
+      return { error: `Insufficient ${label}`, code: 'INSUFFICIENT_BALANCE', asset, required, available };
     }
     return { ok: true };
   }

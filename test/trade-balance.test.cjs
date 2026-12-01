@@ -5,6 +5,32 @@ const vm = require('node:vm');
 const { createEngine, C } = require('../src/lib/engine.cjs');
 const wallet = '0x' + 'a'.repeat(40), seller = '0x' + 'b'.repeat(40);
 
+test('connecting and reconnecting never credits funds; unfunded trades create no records', () => {
+  const db = {}, eng = createEngine(db);
+  eng.mark([{sym:'TSLA',oracle:400,mark:400,funding:.0001,maxLev:20}]);
+  assert.equal(eng.account(wallet).usdc, 0);
+  assert.equal(eng.account(wallet).usdc, 0);
+  const before = structuredClone(db);
+  for (const [action,args] of [
+    ['swap',{side:'buy',amount:1}], ['lp/add',{usdc:1}], ['vault/deposit',{usdc:1}],
+    ['ftoken/buy',{usdc:1}], ['rateswap/open',{notional:1000}],
+    ['option/buy',{kind:'cap',notional:1000,strike:0}], ['pos/open',{sizeUsd:100,lev:5}],
+  ]) assert.equal(eng.checkBalance(action,{wallet,sym:'TSLA',...args}).code,'INSUFFICIENT_BALANCE',action);
+  assert.deepEqual(db,before);
+});
+
+test('legacy starter cash is removed only once while holdings and history remain intact', () => {
+  const db = {wallets:{[wallet]:{usdc:10000,stock:{TSLA:1},f:{},since:1},[seller]:{usdc:123,stock:{},f:{},since:1}},feed:[{text:'Existing trade'}]};
+  createEngine(db);
+  assert.equal(db.wallets[wallet].usdc,0);
+  assert.equal(db.wallets[seller].usdc,0);
+  assert.equal(db.wallets[wallet].stock.TSLA,1);
+  assert.equal(db.feed[0].text,'Existing trade');
+  db.wallets[wallet].usdc = 25;
+  createEngine(db);
+  assert.equal(db.wallets[wallet].usdc,25,'later balance changes must not be removed');
+});
+
 test('preflight uses actual spending requirements, including fees, premiums and leverage', () => {
   const db = {}, eng = createEngine(db);
   eng.mark([{ sym: 'TSLA', oracle: 400, mark: 400, funding: .0001, maxLev: 20 }]);
@@ -44,6 +70,7 @@ test('preflight uses actual spending requirements, including fees, premiums and 
 test('preflight checks asset holdings and permits exits with no USDC', () => {
   const db = {}, eng = createEngine(db);
   eng.mark([{ sym: 'TSLA', oracle: 400, mark: 400, funding: .0001, maxLev: 20 }]);
+  eng.W(wallet).usdc = 10000;
   eng.swap(wallet, 'TSLA', 'buy', 100);
   eng.addLiquidity(wallet, 'TSLA', 100);
   eng.vaultDeposit(wallet, 100);
@@ -78,14 +105,15 @@ function clientFixture(respond) {
 test('insufficient preflight only notifies and never submits a trade', async () => {
   const f = clientFixture(() => ({ error: 'Insufficient balance: USDC.', code: 'INSUFFICIENT_BALANCE' }));
   assert.equal(await f.context.act('/api/rateswap/open', { notional: 1000 }, 'Created'), null);
-  assert.deepEqual(f.requests.map(r => r.url), ['/api/trade/check']);
-  assert.deepEqual(f.notices, ['Insufficient balance: USDC.']);
+  assert.deepEqual(f.requests.map(r => r.url), ['/api/account']);
+  assert.equal(f.requests[0].body.checkTrade,'rateswap/open');
+  assert.deepEqual(f.notices, ['Insufficient USDC balance']);
   assert.ok(!f.messages.includes('Created'));
   assert.equal(f.button.disabled, false);
 });
 
 test('server-side rejection after a successful preflight only notifies; wallet changes cancel submission', async () => {
-  const f = clientFixture(url => url === '/api/trade/check' ? { ok: true } : { error: 'Insufficient balance: USDC.', code: 'INSUFFICIENT_BALANCE' });
+  const f = clientFixture(url => url === '/api/account' ? { ok: true } : { error: 'Insufficient balance: USDC.', code: 'INSUFFICIENT_BALANCE' });
   assert.equal(await f.context.act('/api/pos/buy', { id: 'o1' }, 'Bought'), null);
   assert.equal(f.notices.length, 1);
   assert.ok(!f.messages.includes('Bought'));
@@ -94,4 +122,62 @@ test('server-side rejection after a successful preflight only notifies; wallet c
   assert.equal(await changed.context.act('/api/ftoken/buy', { usdc: 10 }, 'Minted'), null);
   assert.equal(changed.requests.length, 1);
   assert.match(changed.messages.at(-1), /Wallet changed/);
+});
+
+test('trading errors explain the cause in fewer than five words', () => {
+  const {context} = clientFixture(() => ({}));
+  for (const [result,expected] of [
+    [{code:'INSUFFICIENT_BALANCE',asset:'USDC'},'Insufficient USDC balance'],
+    [{code:'INSUFFICIENT_BALANCE',asset:'TSLA'},'Insufficient TSLA balance'],
+    [{code:'INSUFFICIENT_BALANCE',asset:'TSLA liquidity shares'},'Insufficient TSLA/USDC liquidity'],
+    [{code:'INSUFFICIENT_BALANCE',asset:'vault shares'},'Insufficient vault shares'],
+    [{code:'INSUFFICIENT_BALANCE',asset:'pTSLA-5L shares'},'Insufficient pTSLA-5L shares'],
+    [{error:'Not found'},'Trading unavailable. Refresh page.'],
+    [{error:'Market feed is stale. Trading is paused until fresh prices arrive.'},'Market feed unavailable'],
+    [{error:'margin under 1 USDC'},'Minimum margin: 1 USDC'],
+    [{error:'that strike is too far away to price'},'Strike cannot be priced'],
+    [{error:'recipient must be a 0x address'},'Invalid recipient wallet address'],
+    [{error:'order is gone'},'Listing no longer available'],
+    [{error:'Request timed out. Reload your balances before retrying the action.'},'Request timed out. Retry.'],
+  ]) {
+    const text=context.tradeError(result);
+    assert.equal(text,expected);
+    assert.ok(text.split(/\s+/).length<5,text);
+  }
+});
+
+test('missing account endpoint remains an availability error and never submits a trade', async () => {
+  const f=clientFixture(()=>({error:'Not found'}));
+  assert.equal(await f.context.act('/api/ftoken/buy',{usdc:1},'Minted'),null);
+  assert.equal(f.requests.length,1);
+  assert.equal(f.messages.at(-1),'Trading unavailable. Refresh page.');
+  assert.equal(f.button.disabled,false);
+});
+
+test('insufficient funds identify the selected token or pair without submitting a trade', async () => {
+  for (const [path,args,expected] of [
+    ['/api/swap',{sym:'NVDA',side:'sell',amount:234},'Insufficient NVDA balance'],
+    ['/api/swap',{sym:'NVDA',side:'buy',amount:234},'Insufficient NVDA/USDC balance'],
+    ['/api/lp/add',{sym:'TSLA',usdc:234},'Insufficient TSLA/USDC balance'],
+    ['/api/lp/remove',{sym:'TSLA',pct:100},'Insufficient TSLA/USDC balance'],
+    ['/api/ftoken/buy',{sym:'NVDA',usdc:234},'Insufficient fNVDA/USDC balance'],
+    ['/api/ftoken/sell',{sym:'NVDA',pct:100},'Insufficient fNVDA balance'],
+    ['/api/rateswap/open',{sym:'NVDA',notional:1000},'Insufficient NVDA/USDC balance'],
+    ['/api/option/buy',{sym:'NVDA',notional:1000},'Insufficient NVDA/USDC balance'],
+    ['/api/pos/open',{sym:'NVDA',sizeUsd:1000},'Insufficient NVDA/USDC balance'],
+  ]) {
+    const f=clientFixture(()=>({code:'INSUFFICIENT_BALANCE',error:'Insufficient balance',asset:args.sym}));
+    assert.equal(await f.context.act(path,args,'Success'),null);
+    assert.deepEqual(f.requests.map(r=>r.url),['/api/account']);
+    assert.equal(f.messages.at(-1),expected);
+    assert.equal(f.notices.at(-1),expected);
+    assert.ok(expected.split(/\s+/).length<5);
+    assert.equal(f.button.disabled,false);
+  }
+});
+
+test('legacy balance errors retain the selected token context', () => {
+  const {context}=clientFixture(()=>({}));
+  assert.equal(context.tradeError({error:'not enough NVDA'},{path:'/api/swap',sym:'NVDA',side:'sell'}),'Insufficient NVDA balance');
+  assert.equal(context.tradeError({error:'not enough USDC'},{path:'/api/swap',sym:'NVDA',side:'buy'}),'Insufficient NVDA/USDC balance');
 });
