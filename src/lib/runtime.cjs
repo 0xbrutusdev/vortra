@@ -84,7 +84,7 @@ function createRuntime() {
   }
   const live = () => !demo && lastOk > 0 && Date.now() - lastOk < 30000;
   const status = () => ({ live: live(), demo, lastPrice: lastOk, source: demo ? 'Offline simulation · captured market prices' : `Hyperliquid · ${dex}`, stale: !demo && !live(), storage: serverless ? 'ephemeral' : 'file' });
-  const configuredMint = process.env.VTR_MINT || process.env.DELTA_MINT || '';
+  const configuredMint = process.env.VTR_MINT || process.env.DELTA_MINT || '0xEc282341a90D1FdDb5C2d141FC21D1F0e8A139D3';
   const get = (name) => {
     switch (name) {
       case 'config': return { token: 'VTR', name: 'Vortra', project: 'VORTRA', website: 'https://vortra.xyz', logo: process.env.NEXT_PUBLIC_VORTRA_LOGO || '/brand/vortra.png', tokenImage: '/brand/vortra.png', mint: /^0x[\da-f]{40}$/i.test(configuredMint) ? configuredMint : '', x: 'https://x.com/VortraFi', gh: '', chain: { name: 'Elysium', chainId: +(process.env.CHAIN_ID || 99901), rpc: process.env.RPC_URL || 'https://rpc.elysium.kinetiq.xyz', explorer: process.env.EXPLORER || 'https://elysium.kinetiq.xyz/explorer', currency: 'HYPE' }, seed: C.SEED_USDC, params: C, ...status() };
