@@ -16,7 +16,7 @@ export default function DocsView(){let number=0;return <>
       {topics.map(group=><div className="docs-topic-group" key={group.label}><h2>{group.label}</h2>{group.items.map(([id,label])=><a href={'#'+id} key={id} data-doc-link={id} className={id==='intro'?'is-active':''} aria-current={id==='intro'?'location':undefined}><span>{String(++number).padStart(2,'0')}</span>{label}</a>)}</div>)}
       <p className="docs-no-results" id="docs-no-results" hidden>No matching topics. Try a product name, formula, or endpoint.</p>
     </nav>
-    <a className="docs-sidebar-app" href="/app">Explore the app <span aria-hidden="true">&#8599;</span></a>
+    <a className="docs-sidebar-app" href="/hooks">Explore the app <span aria-hidden="true">&#8599;</span></a>
   </aside>
   <article className="docs-article" aria-label="VORTRA documentation">
     <section id="intro" className="docs-intro docs-section" data-doc-section>
@@ -38,7 +38,7 @@ export default function DocsView(){let number=0;return <>
     <section id="quick-start" className="docs-section" data-doc-section>
       <span className="docs-section-label">Start / Quick start</span><h2 tabIndex={-1}>From an idea to a position.</h2>
       <p>Choose the exposure you want before choosing the instrument. VORTRA's app is a simulation ledger; connecting an address does not transfer funds or request token approvals.</p>
-      <ol className="docs-steps"><li><strong>Explore the markets.</strong> <a href="/app">Open the app</a> to compare oracle prices, perp marks and funding. Check the feed status before acting.</li><li><strong>Choose your instrument.</strong> Use <a href="/hooks">hook pools</a> for swaps and liquidity, the <a href="/vault">basis vault</a> for a stock-and-perp strategy, <a href="/rates">funding markets</a> for rate exposure, or <a href="/positions">position tokens</a> for leverage.</li><li><strong>Connect an account.</strong> Use the wallet control in the app. Each address starts with 10,000 virtual USDC. Review the quote, costs and margin before submitting.</li><li><strong>Track the result.</strong> Revisit the product page to manage holdings, withdraw, redeem or close. Funding can turn negative and leverage can lead to liquidation.</li></ol>
+      <ol className="docs-steps"><li><strong>Explore the markets.</strong> <a href="/hooks">Open the app</a> to compare oracle prices, perp marks and funding. Check the feed status before acting.</li><li><strong>Choose your instrument.</strong> Use <a href="/hooks">hook pools</a> for swaps and liquidity, the <a href="/vault">basis vault</a> for a stock-and-perp strategy, <a href="/rates">funding markets</a> for rate exposure, or <a href="/positions">position tokens</a> for leverage.</li><li><strong>Connect an account.</strong> Use the wallet control in the app. Accounts start at 0 USDC. Connecting a wallet does not add funds; trades require sufficient available ledger funds or holdings. Review the quote, costs and margin before submitting.</li><li><strong>Track the result.</strong> Revisit the product page to manage holdings, withdraw, redeem or close. Funding can turn negative and leverage can lead to liquidation.</li></ol>
       <div className="docs-callout"><strong>Simulation first.</strong><p>Balances and trades are recorded on VORTRA's ledger. They are not onchain deposits or live Hyperliquid orders. Read <a href="#ledger">how the ledger works</a> and the <a href="#risk">risk reference</a> before using a product.</p></div>
     </section>
 <section id="data" className="docs-section" data-doc-section><h2 tabIndex={-1}>{"Data"}</h2>
@@ -47,7 +47,7 @@ export default function DocsView(){let number=0;return <>
 <p>{"At most 300 seconds are applied per read, so an outage does not create a jump."}</p>
 
 </section><section id="ledger" className="docs-section" data-doc-section><h2 tabIndex={-1}>{"Ledger"}</h2>
-<p>{"An Elysium address is an account. Each address opens with "}<b>{"10,000 USDC"}</b>{" on the VORTRA ledger. Nothing is transferred from the wallet and no approval is requested. Every trade, hedge order, funding payment and fee is an entry on that ledger at the prices above. Elysium is chain "}<code>{"99901"}</code>{"."}</p>
+<p>{"An Elysium address is an account. New accounts start with "}<b>{"0 USDC"}</b>{" on the VORTRA ledger. Connecting a wallet does not credit funds, transfer funds, or request approval. Trades require sufficient available ledger funds or asset holdings. Every trade, funding payment and fee is an entry on that ledger at the prices above. Elysium is chain "}<code>{"99901"}</code>{"."}</p>
 
 </section><section id="hook" className="docs-section" data-doc-section><h2 tabIndex={-1}>{"Hook pools"}</h2>
 <p>{"Each stock has one constant-product pool against USDC with one hook attached."}</p>
@@ -106,7 +106,7 @@ export default function DocsView(){let number=0;return <>
 </section><section id="risk" className="docs-section" data-doc-section><h2 tabIndex={-1}>{"Risks"}</h2>
 <p>{"Funding changes every hour and can turn negative, which costs fTokens, the vault and pool hedges until they rebalance. The perp can trade away from the stock, which moves the vault and widens hook fees. Leveraged position tokens and rate swaps can lose all of the margin posted. Hedged pools still pay arbitrage and hedging costs when prices move quickly."}</p>
 </section>
-    <div className="docs-end"><span className="cap">Keep exploring</span><a href="/app">Open the VORTRA app &#8599;</a><a href="#docs-top">Back to top &#8593;</a></div>
+    <div className="docs-end"><span className="cap">Keep exploring</span><a href="/hooks">Open the VORTRA app &#8599;</a><a href="#docs-top">Back to top &#8593;</a></div>
   </article>
   <aside className="docs-page-rail" aria-label="On this page"><p className="cap">On this page</p><nav aria-label="Page outline">{topics.flatMap(g=>g.items).map(([id,label])=><a href={'#'+id} key={id} data-doc-outline={id} className={id==='intro'?'is-active':''} aria-current={id==='intro'?'location':undefined}>{label}</a>)}</nav><a className="docs-back-top" href="#docs-top">Back to top &#8593;</a></aside>
 </main>

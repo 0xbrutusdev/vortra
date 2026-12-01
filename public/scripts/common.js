@@ -17,7 +17,7 @@ const pct = (x, d = 2) => ((+x || 0) * 100).toFixed(d) + '%';
 const sgn = (x, f) => { const t = f(Math.abs(x)), z = !/[1-9]/.test(t); return `<span class="${z ? '' : x > 0 ? 'up' : 'dn'}">${z ? '' : x > 0 ? '+' : '-'}${t}</span>`; };
 const api = async (u, b) => {
   const controller = new AbortController(); const timeout = setTimeout(() => controller.abort(),15000);
-  try { const r = await fetch(u, { ...(b ? { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(b) } : {}), signal:controller.signal }); const data = await r.json(); return r.ok || data.error ? data : {error:'Server request failed'}; }
+  try { const r = await fetch(u, { ...(b ? { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(b) } : {}), signal:controller.signal }); if (r.status === 404) return {error:'Trading unavailable. Refresh page.',code:'ENDPOINT_UNAVAILABLE'}; const data = await r.json(); return r.ok || data.error ? data : {error:'Server request failed'}; }
   catch(e) { return {error: controller.signal.aborted ? (b ? 'Request timed out. Reload your balances before retrying the action.' : 'Market data request timed out.') : 'Network error. Please retry.'}; }
   finally { clearTimeout(timeout); }
 };
@@ -29,21 +29,63 @@ function say(m, ok) { const e = $('msg'); if (e) { e.textContent = m || ''; e.cl
 const DW = { addr: (localStorage.getItem('delta_w') || '').toLowerCase(), acct: null, cfg: null, subs: [] };
 const onAccount = (f) => { DW.subs.push(f); if (DW.acct) f(DW.acct); };
 async function refreshAccount() { if (!DW.addr) return null; const a = await api('/api/account', { wallet: DW.addr }); if (a.error) return null; setAccount(a); return a; }
-function setAccount(a) { DW.acct = a; const b = $('wbtn'); if (b) b.innerHTML = `<span class="dot"></span>${short(a.wallet)}<span class="wallet-balance"> &middot; ${usd(a.usdc, 0)}</span>`; DW.subs.forEach((f) => f(a)); }
+function setAccount(a) { DW.acct = a; const b = $('wbtn'); if (b) b.innerHTML = `<span class="dot"></span>${esc(short(a.wallet))}`; DW.subs.forEach((f) => f(a)); }
+function tradeError(result, trade = {}) {
+  const message = String(result.error || 'Trade failed. Try again.');
+  if (result.code === 'INSUFFICIENT_BALANCE' || /not enough|needs .+ USDC|the premium is/i.test(message)) {
+    const asset = String(result.asset || message.match(/not enough (\w+)/i)?.[1] || 'USDC');
+    if (trade.sym) {
+      const token = trade.path === '/api/ftoken/sell' ? `f${trade.sym}` : trade.sym;
+      const label = (trade.path === '/api/swap' && trade.side === 'sell') || trade.path === '/api/ftoken/sell'
+        ? token : `${trade.path === '/api/ftoken/buy' ? 'f' : ''}${trade.sym}/USDC`;
+      return `Insufficient ${label} balance`;
+    }
+    if (/liquidity/.test(asset)) return `Insufficient ${asset.split(/\s/)[0]}/USDC liquidity`;
+    if (/vault/.test(asset)) return 'Insufficient vault shares';
+    if (/shares/.test(asset)) return `Insufficient ${asset.split(/\s/)[0]} shares`;
+    return `Insufficient ${asset.split(/\s/)[0]} balance`;
+  }
+  const errors = [
+    [/not found|ENDPOINT_UNAVAILABLE|unknown trading action/i, 'Trading unavailable. Refresh page.'],
+    [/timed out/i, 'Request timed out. Retry.'],
+    [/stale|market data|feed/i, 'Market feed unavailable'],
+    [/network/i, 'Network unavailable. Try again.'],
+    [/valid wallet|connect.*wallet/i, 'Connect a valid wallet'],
+    [/margin under/i, 'Minimum margin: 1 USDC'],
+    [/too large/i, 'Insufficient pool liquidity'],
+    [/strike.*far|far.*price/i, 'Strike cannot be priced'],
+    [/strike must/i, 'Strike outside allowed range'],
+    [/recipient/i, 'Invalid recipient wallet address'],
+    [/own order/i, 'Cannot buy own listing'],
+    [/order is gone|no such order/i, 'Listing no longer available'],
+    [/no such (position|swap|option)/i, 'Position no longer available'],
+    [/no pool|no such market/i, 'Market unavailable'],
+    [/nothing.*exercise/i, 'No exercisable option value'],
+    [/no liquidity/i, 'No liquidity to withdraw'],
+    [/no vault shares/i, 'No vault shares available'],
+    [/no .*redeem|hold no shares/i, 'No shares to redeem'],
+    [/not enough shares/i, 'Insufficient position shares'],
+    [/not enough/i, 'Insufficient asset balance'],
+    [/unable to update|server request/i, 'Trade failed. Try again.'],
+  ];
+  return errors.find(([pattern]) => pattern.test(message))?.[1] || (message.trim().split(/\s+/).length < 5 ? message : 'Trade failed. Try again.');
+}
 // every write goes through here: POST, show the result, refresh the account
 async function act(u, b, okMsg) {
   if (!DW.addr) { connect(); return null; }
-  if (document.documentElement.dataset.pageDataReady === 'false') { say('Market data is unavailable. Retry loading the market before trading.'); return null; }
+  if (document.documentElement.dataset.pageDataReady === 'false') { say('Market feed unavailable'); return null; }
   if (DW.busy) return null;
   DW.busy = true;
   const controls = [...document.querySelectorAll('button')].filter((button) => !button.disabled);
   controls.forEach((button) => button.disabled = true);
   try {
     const wallet = DW.addr;
-    const checked = await api('/api/trade/check', { ...b, wallet, action: u.replace(/^\/api\//, '') });
-    const reject = (r) => { if (r.code === 'INSUFFICIENT_BALANCE') { say(''); toast(r.error); } else say(r.error); };
+    // Use the established account route so the balance check does not depend
+    // on a separate endpoint being present during a rolling deployment.
+    const checked = await api('/api/account', { ...b, wallet, checkTrade: u.replace(/^\/api\//, '') });
+    const reject = (r) => { const message = tradeError(r, { ...b, path: u }); say(message); if (/^Insufficient /.test(message)) toast(message); };
     if (checked.error) { reject(checked); return null; }
-    if (DW.addr !== wallet) { say('Wallet changed. Review the trade and try again.'); return null; }
+    if (DW.addr !== wallet) { say('Wallet changed. Retry trade.'); return null; }
     say('Processing…', 1);
     const r = await api(u, { ...b, wallet });
     if (r.error) { reject(r); return null; }
@@ -165,11 +207,11 @@ function connect() {
 
 
 function isAppPage(active) {
-  return ['/app', '/hooks', '/vault', '/rates', '/positions'].includes(active);
+  return ['/hooks', '/vault', '/rates', '/positions'].includes(active);
 }
 function headerMarkup(active, links) {
   const app = isAppPage(active);
-  return '<a class="logo" href="/">' + LOGO + '<span>VORTRA</span></a><nav aria-label="' + (app ? 'Application' : 'Website') + '">' + (links || (app ? NAV : SITE_NAV)).map(([u,l]) => '<a href="'+u+'" class="'+(active===u?'on':'')+'"'+(active===u?' aria-current="page"':'')+'>'+l+'</a>').join('') + '</nav><div class="header-actions">' + (X_URL ? '<a class="pbtn header-social" href="'+X_URL+'" target="_blank" rel="noopener" aria-label="VORTRA on X">'+XI+'</a>' : '') + '<button class="header-contract" id="header-contract" type="button" disabled aria-label="VTR contract address coming soon">$VTR <span>Coming soon</span></button>' + (app ? '<button class="pbtn ow" id="wbtn"><span class="connect-long">Connect wallet</span><span class="connect-short">Connect</span> &#8599;</button>' : '<a class="pbtn open-app" href="/app">Open App <span class="launch-dot" aria-hidden="true"></span></a>') + '</div><button class="pbtn burger" aria-label="Toggle navigation" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>';
+  return '<a class="logo" href="/">' + LOGO + '<span>VORTRA</span></a><nav aria-label="' + (app ? 'Application' : 'Website') + '">' + (links || (app ? NAV : SITE_NAV)).map(([u,l]) => '<a href="'+u+'" class="'+(active===u?'on':'')+'"'+(active===u?' aria-current="page"':'')+'>'+l+'</a>').join('') + '</nav><div class="header-actions">' + (X_URL ? '<a class="pbtn header-social" href="'+X_URL+'" target="_blank" rel="noopener" aria-label="VORTRA on X">'+XI+'</a>' : '') + '<button class="header-contract" id="header-contract" type="button" disabled aria-label="VTR contract address coming soon">$VTR <span>Coming soon</span></button>' + (app ? '<button class="pbtn ow" id="wbtn"><span class="connect-long">Connect wallet</span><span class="connect-short">Connect</span> &#8599;</button>' : '<a class="pbtn open-app" href="/hooks">Open App <span class="launch-dot" aria-hidden="true"></span></a>') + '</div><button class="pbtn burger" aria-label="Toggle navigation" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>';
 }
 function chrome(active, links) {
   const app = isAppPage(active);
@@ -182,7 +224,7 @@ function chrome(active, links) {
   h.addEventListener('keydown', e => { if(e.key==='Escape'){ h.classList.remove('open'); menu.setAttribute('aria-expanded','false'); menu.focus(); } });
   if(app) $('wbtn').onclick = connect;
   const f = document.createElement('footer'); f.className = 'foot';
-  const footerLinks = app ? NAV : [...SITE_NAV, ['/app', 'Open App']];
+  const footerLinks = app ? NAV : [...SITE_NAV, ['/hooks', 'Open App']];
   f.innerHTML = '<div class="wrap"><a class="logo" href="/">'+LOGO+'<span>VORTRA</span></a><div class="fl">'+footerLinks.map(([u,l])=>'<a href="'+u+'">'+l+'</a>').join('')+(X_URL?'<a href="'+X_URL+'" target="_blank" rel="noopener">X</a>':'')+'</div><p>VORTRA is a derivatives layer for tokenized equities on Elysium. The app uses a simulation ledger priced from Hyperliquid. Leverage and funding-rate products can lose the full margin posted.</p></div>';
   document.body.append(f);
   api('/api/config').then(c => {
@@ -207,12 +249,7 @@ function chrome(active, links) {
     if(app) refreshAccount();
   });
   if(app) {
-    const notice = document.createElement('div'); notice.className='source-notice'; notice.setAttribute('role','status'); notice.textContent='Simulation ledger - checking market feed'; document.body.append(notice);
-    const tickH = async () => {
-      const s = await api('/api/stats');
-      notice.textContent = s.error ? 'Simulation ledger - feed unavailable' : s.demo ? 'Simulation ledger - offline demo prices' : s.live ? 'Simulation ledger - Hyperliquid prices' : 'Simulation ledger - stale prices - trading paused';
-    };
-    tickH(); setInterval(tickH,6000); setInterval(refreshAccount,6000);
+    setInterval(refreshAccount,6000);
   }
   return h;
 }

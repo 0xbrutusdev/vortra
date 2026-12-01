@@ -42,7 +42,7 @@ test('initial failure exposes retry, blocks writes, and recovers without reloadi
   vm.runInContext("DW.addr='0x'+'a'.repeat(40)",f.context);
   assert.equal(await f.context.act('/api/swap',{},'done'),null);
   assert.equal(f.writes(),0);
-  assert.match(f.msg.textContent,/Market data is unavailable/);
+  assert.equal(f.msg.textContent,'Market feed unavailable');
   available=true;const recovery=retry.onclick();
   assert.equal(retry.hidden,true,'Retry is hidden during recovery');
   assert.equal(retry.disabled,true);

@@ -10,12 +10,15 @@ function boot(rows) {
   let t = 1.7e12; const db = {}, eng = createEngine(db, { now: () => t });
   const base = rows || [{ sym: 'TSLA', oracle: 400, mark: 400.4, funding: 0.0001, maxLev: 20 }, { sym: 'NVDA', oracle: 150, mark: 150.03, funding: 0.00002, maxLev: 10 }, { sym: 'AAPL', oracle: 360, mark: 359.9, funding: -0.00005, maxLev: 20 }];
   const feed = (over = {}, secs = 0) => { t += secs * 1000; eng.mark(base.map((r) => Object.assign(r, over[r.sym] || {})).map((r) => ({ ...r }))); };
-  feed(); return { db, eng, feed, adv: (s) => { t += s * 1000; } };
+  feed();
+  // Explicit test funding; connecting an account provides no funds.
+  eng.W(A).usdc = 10000; eng.W(B).usdc = 10000;
+  return { db, eng, feed, adv: (s) => { t += s * 1000; } };
 }
 // every USDC on the ledger: wallets, protocol-owned liquidity and vault shares, protocol fees
 const wealth = ({ db, eng }) => { const v = eng.vaultView(); return Object.keys(db.wallets).reduce((a, w) => a + eng.account(w).equity, 0) + eng.pools().reduce((a, p) => a + p.tvl * p.protocolOwned, 0) + v.nav * v.protocolOwned + db.fees; };
 
-test('a new wallet starts with the seed balance', () => { const s = boot(); assert.equal(s.eng.account(A).usdc, C.SEED_USDC); });
+test('a new wallet starts with no trading funds', () => { const s = boot(); assert.equal(C.SEED_USDC, 0); assert.equal(s.eng.account('0x' + 'c'.repeat(40)).usdc, 0); });
 
 test('pools seed at the oracle price, fully hedged', () => {
   const { eng } = boot(), p = eng.pools().find((x) => x.sym === 'TSLA');

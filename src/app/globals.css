@@ -92,7 +92,7 @@ header.nav nav a.mob{display:none}
 
 /* Official VORTRA image, framed in the original mark dimensions. */
 .logo-image{display:inline-block;position:relative;width:24px;height:24px;flex-shrink:0;overflow:visible;background:transparent}.logo-image img{position:absolute;width:140%;height:140%;max-width:none;left:-20%;top:-20%;object-fit:contain}.mark .logo-image{width:54px;height:54px}
-.page-load-state{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 18px;margin:24px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--carbon);font-size:13px;line-height:1.6;color:var(--fog)}.page-load-state.has-error{border-color:#897049;color:#d9bd91}.page-load-state button{min-height:38px;flex-shrink:0}.source-notice{display:none}
+.page-load-state{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 18px;margin:24px 0 0;border:1px solid var(--line);border-radius:6px;background:var(--carbon);font-size:13px;line-height:1.6;color:var(--fog)}.page-load-state.has-error{border-color:#897049;color:#d9bd91}.page-load-state button{min-height:38px;flex-shrink:0}
 
 /* Present the official green-and-white silhouette directly on the dark header.
    Clip only the outside paper; keep the white inner blades intact. */
@@ -103,8 +103,7 @@ header.nav .logo-image{width:40px;height:40px;background:transparent;border:0;bo
 /* Public navigation opens the app; account controls belong to application routes. */
 header.nav .header-social{padding:11px 12px}.connect-short{display:none}
 header.nav.nav-application .ow{display:inline-flex}
-.source-notice{display:block;position:fixed;bottom:10px;right:12px;z-index:45;max-width:calc(100vw - 24px);padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--carbon);font:10px/1.5 var(--mono);color:var(--fog);pointer-events:none}
-@media(max-width:640px){header.nav .header-social,.connect-long,.wallet-balance{display:none}.connect-short{display:inline}header.nav{gap:8px}header.nav .burger{padding:10px}header.nav .ow,header.nav .open-app{padding:11px 12px;font-size:10px;letter-spacing:.08em}}
+@media(max-width:640px){header.nav .header-social,.connect-long{display:none}.connect-short{display:inline}header.nav{gap:8px}header.nav .burger{padding:10px}header.nav .ow,header.nav .open-app{padding:11px 12px;font-size:10px;letter-spacing:.08em}}
 
 /* Wide masthead: brand, centered navigation, then compact account actions. */
 header.nav{top:0;left:0;right:0;transform:none;width:100%;max-width:none;min-height:88px;padding:18px 32px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:32px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:rgba(11,11,11,.92);box-shadow:none}
