@@ -39,9 +39,14 @@ async function act(u, b, okMsg) {
   const controls = [...document.querySelectorAll('button')].filter((button) => !button.disabled);
   controls.forEach((button) => button.disabled = true);
   try {
+    const wallet = DW.addr;
+    const checked = await api('/api/trade/check', { ...b, wallet, action: u.replace(/^\/api\//, '') });
+    const reject = (r) => { if (r.code === 'INSUFFICIENT_BALANCE') { say(''); toast(r.error); } else say(r.error); };
+    if (checked.error) { reject(checked); return null; }
+    if (DW.addr !== wallet) { say('Wallet changed. Review the trade and try again.'); return null; }
     say('Processing…', 1);
-    const r = await api(u, { wallet: DW.addr, ...b });
-    if (r.error) { say(r.error); return null; }
+    const r = await api(u, { ...b, wallet });
+    if (r.error) { reject(r); return null; }
     if (r.account) setAccount(r.account);
     say(typeof okMsg === 'function' ? okMsg(r) : okMsg, 1);
     return r;
@@ -88,36 +93,73 @@ function createPageLoader(read, label) {
   return {run};
 }
 function setAddr(a) { DW.addr = a.toLowerCase(); localStorage.setItem('delta_w', DW.addr); document.querySelector('.dlg')?.remove(); refreshAccount().then(() => toast('Connected ' + short(DW.addr))); }
-async function connectInjected() {
-  const eth = window.ethereum; if (!eth) return toast('No browser wallet found. Paste an address instead.');
-  try { const [a] = await eth.request({ method: 'eth_requestAccounts' });
-    if (a) setAddr(a); } catch (e) { toast('Wallet request was declined'); }
+function walletProvider(kind) {
+  const providers = window.ethereum?.providers || (window.ethereum ? [window.ethereum] : []);
+  if (kind === 'phantom') return window.phantom?.ethereum || providers.find(p => p.isPhantom);
+  if (kind === 'metamask') return providers.find(p => p.isMetaMask && !p.isPhantom);
+  return window.ethereum || window.phantom?.ethereum;
 }
+const WALLET_ICONS = {
+  metamask: '<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path fill="#E17726" d="m3 3 8 6h6l8-6-2 12 2 7-7 3-4-3-4 3-7-3 2-7z"/><path fill="#F6851B" d="m3 3 11 8L25 3l-5 15H8z"/><path fill="#763D16" d="m8 14 4 2-3 2zm12 0-4 2 3 2z"/><path fill="#CD6116" d="m3 22 6-4 2 6-3 1zm22 0-6-4-2 6 3 1z"/><path fill="#C0AD9E" d="m10 20 4 1 4-1-1 4h-6z"/><path fill="#161616" d="M12 19h4l-2 3z"/></svg>',
+  phantom: '<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#AB9FF2"/><path d="M6 19c0-7 4-13 9-13 5 0 8 4 8 8 0 4-2 6-4 6-1 0-1-1-1-2-2 3-4 4-5 3v-2c-3 3-7 4-7 0Z" fill="#FFFDF8"/><path d="M15 11v3m4-3v3" stroke="#AB9FF2" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  other: '<svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#303236"/><rect x="7" y="8" width="14" height="12" rx="2" stroke="#C8CCD2" stroke-width="1.5"/><path d="M17 14h2" stroke="#C8CCD2" stroke-width="1.5" stroke-linecap="round"/></svg>',
+};
 function connect() {
   if (document.querySelector('.dlg')) return; const d = document.createElement('div'); d.className = 'dlg';
-  d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Connect a simulation account');
-  d.innerHTML = `<div class="card"><span class="kick">// account</span><h3 style="margin-top:8px">${DW.addr ? 'Your account' : 'Connect to VORTRA'}</h3>
-    <p class="note" style="color:var(--fog);font-size:13.5px;line-height:1.65">Your Elysium address is your account. Each address opens with ${usd(DW.cfg ? DW.cfg.seed : 10000, 0)} USDC on the VORTRA ledger. Nothing is sent from your wallet and no approval is requested.</p>
-    ${DW.addr ? `<div class="q" style="margin-top:12px"><span>connected</span><span>${short(DW.addr, 10, 8)}</span></div>` : ''}
-    <button class="btn pri full" id="cInj">Connect browser wallet</button>
-    <div class="f"><div class="lbl">or paste an address</div><input id="cAddr" placeholder="0x…" spellcheck="false" autocomplete="off"></div>
-    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="cUse" style="flex:1">Use address</button>${DW.addr ? '<button class="btn" id="cOut">Disconnect</button>' : ''}<button class="btn" id="cX">Close</button></div></div>`;
+  d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'wallet-title');
+  d.innerHTML = `<div class="wallet-card">
+    <button class="wallet-close" id="cX" type="button" aria-label="Close wallet connection"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <div class="wallet-brand">${LOGO}</div>
+    <h3 id="wallet-title">Log in or sign up</h3>
+    ${DW.addr ? `<p class="wallet-account">${esc(short(DW.addr, 10, 8))}</p>` : ''}
+    <div class="wallet-options">
+      <button class="wallet-option" type="button" data-wallet="metamask">${WALLET_ICONS.metamask}<span>MetaMask</span></button>
+      <button class="wallet-option" type="button" data-wallet="phantom">${WALLET_ICONS.phantom}<span>Phantom</span></button>
+      <button class="wallet-option" type="button" data-wallet="other">${WALLET_ICONS.other}<span>Other wallets</span><small class="wallet-pending" hidden>Connecting…</small></button>
+    </div>
+    <p class="wallet-status" role="status" aria-live="polite" hidden></p>
+    ${DW.addr ? '<button class="wallet-disconnect" id="cOut" type="button">Disconnect wallet</button>' : ''}
+    <p class="wallet-terms">By logging in I agree to the <a href="https://termac.xyz/terms" target="_blank" rel="noopener noreferrer">Terms</a> &amp; <a href="https://termac.xyz/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
+    </div>`;
   const previousFocus = document.activeElement;
   const close = () => { d.remove(); previousFocus?.focus(); };
   document.body.append(d); d.onclick = (e) => { if (e.target === d) close(); };
-  $('cAddr').setAttribute('aria-label', 'Wallet address');
-  $('cInj').focus();
+  d.querySelector('[data-wallet]').focus();
   d.onkeydown = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     if (e.key === 'Tab') {
-      const all = [...d.querySelectorAll('button,input')];
+      const all = [...d.querySelectorAll('button:not(:disabled),a[href]')];
       const first = all[0], last = all[all.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   };
-  $('cX').onclick = close; $('cInj').onclick = connectInjected;
-  $('cUse').onclick = () => { const v = $('cAddr').value.trim(); /^0x[a-fA-F0-9]{40}$/.test(v) ? setAddr(v) : toast('That is not a 0x address'); };
+  $('cX').onclick = close;
+  const options = [...d.querySelectorAll('[data-wallet]')];
+  const status = d.querySelector('.wallet-status');
+  options.forEach(button => button.onclick = async () => {
+    const provider = walletProvider(button.dataset.wallet);
+    status.hidden = false;
+    if (!provider?.request) {
+      status.textContent = button.dataset.wallet === 'other' ? 'No browser wallet found. Install an Ethereum-compatible wallet to continue.' : `${button.querySelector('span').textContent} was not detected. Enable its browser extension and try again.`;
+      return;
+    }
+    status.textContent = 'Confirm the connection in your wallet.';
+    const pending = button.querySelector('.wallet-pending');
+    if (pending) pending.hidden = false;
+    options.forEach(option => option.disabled = true);
+    try {
+      const [address] = await provider.request({ method: 'eth_requestAccounts' });
+      if (!d.isConnected) return;
+      if (!/^0x[a-fA-F0-9]{40}$/.test(address || '')) throw Error('Invalid wallet address');
+      close(); setAddr(address);
+    } catch (error) {
+      status.textContent = error?.code === 4001 ? 'Connection declined. Choose a wallet to try again.' : error?.code === -32002 ? 'A connection request is already open. Check your wallet.' : 'Unable to connect. Check your wallet and try again.';
+    } finally {
+      options.forEach(option => option.disabled = false);
+      if (pending) pending.hidden = true;
+    }
+  });
   if ($('cOut')) $('cOut').onclick = () => { localStorage.removeItem('delta_w'); location.reload(); };
 }
 
